@@ -208,18 +208,21 @@ def extract_clean_pitch_tubes(
             "end": round(n["end"], 3),
             "midi": int(n["midi"]),
             "note": librosa.midi_to_note(int(n["midi"])),
+            "type": "sustain" if (n["end"] - n["start"]) >= 1.0 else "sung",
         }
         for n in merged
         if (n["end"] - n["start"]) >= min_note_dur
     ]
 
     midi_vals = [n["midi"] for n in notes]
+    min_midi = min(midi_vals) if midi_vals else 48
+    max_midi = max(midi_vals) if midi_vals else 72
     notes_path = out_dir / "notes.json"
     notes_path.write_text(
         json.dumps(
             {
-                "min_midi": min(midi_vals) if midi_vals else 48,
-                "max_midi": max(midi_vals) if midi_vals else 72,
+                "min_midi": min_midi,
+                "max_midi": max_midi,
                 "count": len(notes),
                 "notes": notes,
             },
@@ -228,7 +231,7 @@ def extract_clean_pitch_tubes(
         ),
         encoding="utf-8",
     )
-    return notes_path
+    return notes_path, min_midi, max_midi
 
 
 def main():
@@ -261,10 +264,17 @@ def main():
     align_with_stable_ts(vocals_wav, out_dir, modelo=args.model, custom_lyrics=custom_lyrics, language=args.lang)
 
     print("[4/4] librosa (pyin + filtro RMS/mediana): extrayendo tubos MIDI limpios...")
-    extract_clean_pitch_tubes(vocals_wav, out_dir)
+    _, min_midi, max_midi = extract_clean_pitch_tubes(vocals_wav, out_dir)
+
+    meta = {
+        "title": audio_path.stem.replace("_", " ").replace("-", " ").strip(),
+        "language": args.lang,
+        "vocal_range_midi": [min_midi, max_midi],
+    }
+    (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"\nListo: {out_dir}")
-    print("Ahora abre https://taquion.github.io/vocal-stage-mvp/ -> pestaña 'Cargar Pack _karaoke' y selecciona esa carpeta.")
+    print("Ahora abre https://taquion.github.io/vocal-stage-mvp/ -> pestaña 'Pack _karaoke' y selecciona esa carpeta.")
 
 
 if __name__ == "__main__":

@@ -33,26 +33,34 @@
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-base shrink-0"
              style="background: linear-gradient(135deg, #06b6d4, #8b5cf6, #ec4899); color: #ffffff;">
-          RB
+          VS
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-lg font-bold tracking-tight">VOCAL STAGE · MVP Karaoke</h1>
+            <h1 class="text-lg font-bold tracking-tight">VOCAL STAGE</h1>
             <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
-              10 Canciones (5 ES · 5 EN)
+              Warming · Coach · Karaoke
             </span>
           </div>
           <p class="text-xs text-[var(--muted-foreground)] truncate">
-            Motor estilo Rock Band Vocals · Guía visual Sube/Baja/Mantén · 3 Scores en vivo
+            Calentamiento infantil · Vocal Coach · Karaoke estilo Rock Band (10 canciones + Packs)
           </p>
         </div>
       </div>
 
-      <!-- Navigation -->
+      <!-- Primary Mode Switcher (jump freely without losing mic!) -->
       <nav class="flex items-center gap-1 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-x-auto max-w-full">
+        <button id="nav-warming" onclick="setTab('warming')"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          🔥 Warming
+        </button>
+        <button id="nav-coach" onclick="setTab('coach')"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          🎓 Vocal Coach
+        </button>
         <button id="nav-play" onclick="setTab('play')"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]">
-          Escenario Karaoke
+          🎤 Cantar
         </button>
         <button id="nav-catalog" onclick="setTab('catalog')"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
@@ -60,10 +68,16 @@
         </button>
         <button id="nav-custom" onclick="setTab('custom')"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-          Cargar Pack _karaoke
+          Pack _karaoke
         </button>
       </nav>
     </header>
+
+    <!-- Vocal Safety Gentle Alert Banner (hidden unless shouting/clipping) -->
+    <div id="vocal-safety-banner" class="hidden px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-between border"
+         style="background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #fcd34d;">
+      <span>💛 ¡Suave! Controla tu aire y no forces la garganta (el micrófono ya te escucha súper bien).</span>
+    </div>
 
     <!-- ===================== TAB 1: PLAYABLE KARAOKE STAGE ===================== -->
     <section id="tab-play" class="space-y-3">
@@ -98,6 +112,11 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] cursor-pointer">
+            <input id="asr-toggle" type="checkbox" onchange="toggleAsrFromCheckbox()" class="accent-[var(--primary)]" />
+            💬 Escuchar palabras
+          </label>
+
           <label class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] cursor-pointer">
             <input id="demo-voice" type="checkbox" class="accent-[var(--primary)]" />
             Simular voz
@@ -227,12 +246,17 @@
         </div>
 
         <!-- Synced Lyrics Strip (Rock Band Style) -->
-        <div class="px-4 py-3.5 text-center border-t space-y-1" style="border-color: rgba(255,255,255,0.09); background: linear-gradient(180deg, #0e1022, #070812);">
+        <div class="px-4 py-3.5 text-center border-t space-y-1.5" style="border-color: rgba(255,255,255,0.09); background: linear-gradient(180deg, #0e1022, #070812);">
           <div id="lyric-main" class="text-lg sm:text-2xl font-extrabold tracking-tight min-h-[32px]" style="color: #ffffff;">
             Elige una canción y presiona "▶ Cantar"
           </div>
           <div id="lyric-upcoming" class="text-xs min-h-[18px]" style="color: #94a3b8;">
             Activa tu micrófono para ver tu línea de voz subir, bajar y brillar en tono (o usa "Simular voz")
+          </div>
+          <div id="asr-live-strip" class="hidden pt-1 flex items-center justify-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded-full font-semibold" style="background: rgba(56,189,248,0.16); color: #38bdf8;">💬 Escuchado:</span>
+            <span id="asr-live-text" class="italic" style="color: #cbd5e1;">esperando voz...</span>
+            <span id="asr-bonus-badge" class="hidden px-2 py-0.5 rounded-full font-bold" style="background: rgba(16,185,129,0.22); color: #34d399;">+150 Dicción!</span>
           </div>
         </div>
       </div>
@@ -305,6 +329,162 @@
       <!-- Hidden dual-stem audio elements for synced karaoke pack playback -->
       <audio id="pack-no-vocals-el" preload="auto"></audio>
       <audio id="pack-vocals-el" preload="auto"></audio>
+    </section>
+
+    <!-- ===================== TAB 4: WARMING (CALENTAMIENTO DE VOZ) ===================== -->
+    <section id="tab-warming" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">🔥 Calentamiento de Voz (Seguro y divertido para niños y familia)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              2 minutos de calentamiento antes de cantar relajan la garganta, mejoran el aire y hacen más fácil afinar.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleMic()"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">
+              🎙️ <span class="mic-sync-label">Activar Mic</span>
+            </button>
+            <button onclick="setTab('coach')"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">
+              🎓 Ir a Coach
+            </button>
+            <button onclick="setTab('play')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+              style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: #ffffff;">
+              🎤 Saltar a Cantar →
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Warmup Exercise Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="warm-card-rocket" onclick="selectWarmup('rocket')"
+            class="text-left p-3 rounded-xl border border-[var(--primary)] bg-[var(--background)] transition-all cursor-pointer">
+            <div class="text-xs font-bold" style="color: #38bdf8;">1. 🚀 Cohete de Respiración ("Sssss")</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">Inhala por la panza y suelta el aire parejito para despegar el cohete.</div>
+          </button>
+          <button id="warm-card-coaster" onclick="selectWarmup('coaster')"
+            class="text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer">
+            <div class="text-xs font-bold" style="color: #f472b6;">2. 🎢 Montaña Rusa Lip Trills ("Brrrrr")</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">Vibra los labios subiendo y bajando suavemente (cero tensión en garganta).</div>
+          </button>
+          <button id="warm-card-rainbow" onclick="selectWarmup('rainbow')"
+            class="text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer">
+            <div class="text-xs font-bold" style="color: #facc15;">3. 🌈 Arcoíris Humming ("Mmmmm")</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">Boca cerrada haciendo sirena suave para despertar resonancia y pintar el arcoíris.</div>
+          </button>
+        </div>
+
+        <!-- Warmup Stage Canvas -->
+        <div class="rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow" style="background: #080914;">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b text-xs" style="border-color: rgba(255,255,255,0.09);">
+            <div id="warm-instruction" class="font-bold" style="color: #ffffff;">Elige un ejercicio y presiona "▶ Empezar"</div>
+            <div class="flex items-center gap-3">
+              <span id="warm-score-label" class="font-mono font-bold" style="color: #34d399;">Progreso: 0%</span>
+              <button id="btn-warm-start" onclick="toggleWarmupRun()"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
+                style="background: linear-gradient(135deg, #f97316, #ec4899); color: #ffffff;">
+                ▶ Empezar Ejercicio
+              </button>
+            </div>
+          </div>
+          <canvas id="warming-canvas" class="w-full block" style="height: 270px;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 5: VOCAL COACH (ENTRENAMIENTO INTERACTIVO) ===================== -->
+    <section id="tab-coach" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">🎓 Vocal Coach Interactivo (Afinación, Oído y Dicción)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Rango vocal cómodo y seguro (C4–D5) · Practica escalas, saltos de notas y trabalenguas antes de tu canción.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleMic()"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">
+              🎙️ <span class="mic-sync-label">Activar Mic</span>
+            </button>
+            <button onclick="setTab('warming')"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">
+              🔥 Warming
+            </button>
+            <button onclick="setTab('play')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+              style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: #ffffff;">
+              🎤 Ir a Cantar →
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Coach Game Modes -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="coach-card-ladder" onclick="selectCoachGame('ladder')"
+            class="text-left p-3 rounded-xl border border-[var(--primary)] bg-[var(--background)] transition-all cursor-pointer">
+            <div class="text-xs font-bold" style="color: #38bdf8;">1. 🎹 Escalera de 5 Notas (Ma-Me-Mi-Mo-Mu)</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">Sube y baja Do-Re-Mi-Fa-Sol encendiendo cada escalón con tu afinación.</div>
+          </button>
+          <button id="coach-card-frog" onclick="selectCoachGame('frog')"
+            class="text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer">
+            <div class="text-xs font-bold" style="color: #34d399;">2. 🐸 Salta la Rana (Oído e Intervalos)</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">Escucha el salto musical y lleva a la ranita a la hoja iluminada con tu voz.</div>
+          </button>
+          <button id="coach-card-diction" onclick="selectCoachGame('diction')"
+            class="text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer">
+            <div class="text-xs font-bold" style="color: #f472b6;">3. 🗣️ Reto de Dicción (Trabalenguas)</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">Pronuncia trabalenguas divertidos en vivo con transcripción rápida de palabras.</div>
+          </button>
+        </div>
+
+        <!-- Pitch Games Canvas (Escalera + Rana) -->
+        <div id="coach-canvas-wrap" class="rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow" style="background: #080914;">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b text-xs" style="border-color: rgba(255,255,255,0.09);">
+            <div id="coach-instruction" class="font-bold" style="color: #ffffff;">Presiona "▶ Empezar Reto" para escuchar la nota guía y cantar</div>
+            <div class="flex items-center gap-2">
+              <button onclick="playCoachReferenceNote()"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer"
+                style="border-color: rgba(255,255,255,0.2); color: #cbd5e1;">
+                🔊 Oír Nota Guía
+              </button>
+              <button id="btn-coach-start" onclick="toggleCoachRun()"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
+                style="background: linear-gradient(135deg, #06b6d4, #10b981); color: #060913;">
+                ▶ Empezar Reto
+              </button>
+            </div>
+          </div>
+          <canvas id="coach-canvas" class="w-full block" style="height: 270px;"></canvas>
+        </div>
+
+        <!-- Diction / Tongue Twisters Panel -->
+        <div id="coach-diction-wrap" class="hidden rounded-2xl p-5 border border-[var(--border)] space-y-4 text-center" style="background: #0c1022;">
+          <div class="flex items-center justify-between text-xs">
+            <span class="px-2.5 py-1 rounded-full font-bold" style="background: rgba(236,72,153,0.2); color: #f472b6;">Reto de Dicción en Vivo</span>
+            <span id="diction-score" class="font-mono font-bold" style="color: #34d399;">Claridad: 0%</span>
+          </div>
+          <div id="diction-words" class="text-xl sm:text-2xl font-extrabold leading-relaxed tracking-tight" style="color: #ffffff;"></div>
+          <div class="text-xs" style="color: #94a3b8;">
+            Escuchado en vivo: <strong id="diction-heard" style="color: #38bdf8;">Presiona "Iniciar Mic de Palabras" y léelo claro y con ritmo</strong>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button id="btn-diction-start" onclick="toggleDictionAsr()"
+              class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
+              style="background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #ffffff;">
+              🎙️ Iniciar Mic de Palabras
+            </button>
+            <button onclick="nextTwister()"
+              class="px-4 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
+              style="border-color: rgba(255,255,255,0.2); color: #e2e8f0;">
+              Siguiente Trabalenguas →
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
 
   </div>
@@ -742,16 +922,29 @@ window.addEventListener('themechange', () => renderHighway(getBeat()));
 
 // ===================== UI TABS & CATALOG =====================
 function setTab(name) {
-  ['play', 'catalog', 'custom'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  if (name !== 'play' && isPlaying) stopSong();
+  if (name !== 'warming' && typeof stopWarmup === 'function') stopWarmup();
+  if (name !== 'coach' && typeof stopCoach === 'function') stopCoach();
+
+  ['warming', 'coach', 'play', 'catalog', 'custom'].forEach(t => {
+    const sec = document.getElementById('tab-' + t);
+    if (sec) sec.classList.toggle('hidden', t !== name);
     const btn = document.getElementById('nav-' + t);
-    btn.className = t === name
-      ? 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]'
-      : 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+    if (btn) {
+      btn.className = t === name
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+    }
   });
   if (name === 'play') {
     resizeCanvas();
     renderHighway(getBeat());
+  } else if (name === 'warming' && typeof resizeWarmupCanvas === 'function') {
+    resizeWarmupCanvas();
+    renderWarmupFrame(0);
+  } else if (name === 'coach' && typeof resizeCoachCanvas === 'function') {
+    resizeCoachCanvas();
+    renderCoachFrame();
   }
 }
 
@@ -945,13 +1138,32 @@ function scheduleGuideVocalNote(note, time) {
   osc.stop(time + durSec + 0.02);
 }
 
-// ===================== MIC PITCH DETECTION =====================
+// ===================== MIC PITCH DETECTION & VOCAL SAFETY =====================
+let lastMicRms = 0;
+let safetyHideTimer = null;
+
+function syncMicLabels(text) {
+  document.getElementById('mic-text').textContent = text;
+  document.querySelectorAll('.mic-sync-label').forEach(el => { el.textContent = text; });
+}
+
+function updateVocalSafety(rms) {
+  lastMicRms = rms;
+  const banner = document.getElementById('vocal-safety-banner');
+  if (!banner) return;
+  if (rms > 0.48) {
+    banner.classList.remove('hidden');
+    clearTimeout(safetyHideTimer);
+    safetyHideTimer = setTimeout(() => banner.classList.add('hidden'), 2200);
+  }
+}
+
 async function toggleMic() {
   if (micActive) {
     if (micStream) micStream.getTracks().forEach(t => t.stop());
     micActive = false;
     document.getElementById('mic-dot').style.background = 'var(--muted-foreground)';
-    document.getElementById('mic-text').textContent = 'Activar Mic';
+    syncMicLabels('Activar Mic');
     return;
   }
   try {
@@ -966,10 +1178,10 @@ async function toggleMic() {
     src.connect(analyser);
     micActive = true;
     document.getElementById('mic-dot').style.background = '#10b981';
-    document.getElementById('mic-text').textContent = 'Mic Activo';
+    syncMicLabels('Mic Activo');
   } catch (err) {
     document.getElementById('demo-voice').checked = true;
-    document.getElementById('mic-text').textContent = 'Sin Mic (Demo)';
+    syncMicLabels('Sin Mic (Demo)');
   }
 }
 
@@ -977,6 +1189,7 @@ function detectPitchHz(buf, sr) {
   let rms = 0;
   for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
   rms = Math.sqrt(rms / buf.length);
+  updateVocalSafety(rms);
   if (rms < 0.014) return -1;
 
   const size = buf.length;
@@ -1372,7 +1585,7 @@ function renderHighway(beat, targetMidi = null, onPitch = false, cue = '') {
     }
   });
 
-  // Target Melody Pitch Tubes (Rock Band style)
+  // Target Melody Pitch Tubes (Rock Band style: sung, sustain/scream, spoken, adlib)
   currentSong.notes.forEach(n => {
     const x1 = nowX + (n.start - beat) * pxPerBeat;
     const x2 = nowX + (n.start + n.dur - beat) * pxPerBeat;
@@ -1380,21 +1593,43 @@ function renderHighway(beat, targetMidi = null, onPitch = false, cue = '') {
     const y = midiToY(n.midi + transpose);
     const isActive = beat >= n.start && beat <= n.start + n.dur;
     const tubeW = Math.max(8, x2 - x1 - 2);
+    const isSustain = n.type === 'sustain' || (currentSong.mode === 'pack' ? n.dur >= 1.0 : n.dur >= 2.0);
+    const isAdlib = n.type === 'adlib';
+    const isSpoken = n.type === 'spoken';
 
     ctx.save();
     if (isActive && onPitch) {
-      ctx.shadowColor = '#10b981';
-      ctx.shadowBlur = 18;
+      ctx.shadowColor = isSustain ? '#facc15' : '#10b981';
+      ctx.shadowBlur = isSustain ? 24 : 18;
+    } else if (isSustain) {
+      ctx.shadowColor = 'rgba(236, 72, 153, 0.55)';
+      ctx.shadowBlur = 12;
     }
-    ctx.fillStyle = isActive
-      ? (onPitch ? '#10b981' : '#38bdf8')
-      : (beat > n.start + n.dur ? 'rgba(148,163,184,0.28)' : 'rgba(56,189,248,0.42)');
-    roundRect(ctx, x1, y - 9, tubeW, 18, 9);
-    ctx.fill();
 
-    ctx.fillStyle = 'rgba(255,255,255,0.25)';
-    roundRect(ctx, x1 + 3, y - 5, Math.max(4, tubeW - 6), 4, 2);
-    ctx.fill();
+    if (isSpoken) {
+      ctx.fillStyle = isActive ? '#f59e0b' : 'rgba(245,158,11,0.38)';
+      roundRect(ctx, x1, h - bottomPad - 22, tubeW, 14, 4);
+      ctx.fill();
+    } else {
+      const baseCol = isAdlib
+        ? (isActive ? '#c084fc' : 'rgba(192,132,252,0.35)')
+        : isSustain
+          ? (isActive ? (onPitch ? '#10b981' : '#ec4899') : 'rgba(236,72,153,0.48)')
+          : (isActive ? (onPitch ? '#10b981' : '#38bdf8') : 'rgba(56,189,248,0.42)');
+      ctx.fillStyle = beat > n.start + n.dur ? 'rgba(148,163,184,0.28)' : baseCol;
+      roundRect(ctx, x1, y - (isSustain ? 11 : 9), tubeW, isSustain ? 22 : 18, 10);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      roundRect(ctx, x1 + 3, y - 5, Math.max(4, tubeW - 6), 4, 2);
+      ctx.fill();
+
+      if (isSustain && tubeW > 46 && beat <= n.start + n.dur) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.fillText('★ SOSTÉN', x1 + 8, y + 3);
+      }
+    }
     ctx.restore();
 
     if (n.syl) {
@@ -1648,10 +1883,12 @@ function launchLoadedPack() {
     const start = Number(n.start);
     const dur = Math.max(0.08, Number(n.end) - start);
     const ph = phrases.find(ph => start >= ph.start - 0.3 && start <= ph.end + 0.3);
+    const type = n.type || (dur >= 1.0 ? 'sustain' : 'sung');
     return {
       start,
       dur,
       midi: Number(n.midi),
+      type,
       syl: '',
       phraseIdx: ph ? ph.idx : null
     };
@@ -1695,11 +1932,611 @@ function launchLoadedPack() {
   startSong();
 }
 
+// ===================== LIVE QUICK TRANSCRIPTION (WEB SPEECH API) =====================
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let stageAsr = null;
+let stageAsrRunning = false;
+let lastAsrBonusPhraseIdx = -1;
+
+function normalizeText(s) {
+  return String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function toggleAsrFromCheckbox() {
+  const on = document.getElementById('asr-toggle').checked;
+  const strip = document.getElementById('asr-live-strip');
+  if (!on) {
+    stopStageAsr();
+    strip.classList.add('hidden');
+    return;
+  }
+  strip.classList.remove('hidden');
+  if (!SpeechRec) {
+    document.getElementById('asr-live-text').textContent = 'Tu navegador no soporta Web Speech API (prueba en Chrome/Edge)';
+    return;
+  }
+  startStageAsr();
+}
+
+function startStageAsr() {
+  if (!SpeechRec || stageAsrRunning) return;
+  try {
+    stageAsr = new SpeechRec();
+    stageAsr.continuous = true;
+    stageAsr.interimResults = true;
+    stageAsr.lang = currentSong.lang === 'EN' ? 'en-US' : 'es-MX';
+    stageAsr.onresult = (ev) => {
+      let transcript = '';
+      for (let i = Math.max(0, ev.results.length - 2); i < ev.results.length; i++) {
+        transcript += ' ' + ev.results[i][0].transcript;
+      }
+      transcript = transcript.trim();
+      document.getElementById('asr-live-text').textContent = transcript || 'escuchando...';
+
+      if (isPlaying && transcript) {
+        const beat = getBeat();
+        const curPhrase = currentSong.timelinePhrases.find(p => beat >= p.start - 1 && beat <= p.end + 1);
+        if (curPhrase && curPhrase.idx !== lastAsrBonusPhraseIdx) {
+          const spokenTokens = new Set(normalizeText(transcript).split(' ').filter(w => w.length >= 3));
+          const targetTokens = normalizeText(curPhrase.text).split(' ').filter(w => w.length >= 3);
+          const hits = targetTokens.filter(t => spokenTokens.has(t)).length;
+          if (hits >= Math.min(2, targetTokens.length) && targetTokens.length > 0) {
+            lastAsrBonusPhraseIdx = curPhrase.idx;
+            totalScore += 150 * multiplier;
+            updateScoreUI();
+            const badge = document.getElementById('asr-bonus-badge');
+            badge.classList.remove('hidden');
+            setTimeout(() => badge.classList.add('hidden'), 1100);
+          }
+        }
+      }
+    };
+    stageAsr.onend = () => {
+      if (stageAsrRunning && document.getElementById('asr-toggle').checked) {
+        try { stageAsr.start(); } catch (_) {}
+      }
+    };
+    stageAsr.start();
+    stageAsrRunning = true;
+    document.getElementById('asr-live-text').textContent = 'escuchando tus palabras...';
+  } catch (_) {}
+}
+
+function stopStageAsr() {
+  stageAsrRunning = false;
+  if (stageAsr) { try { stageAsr.stop(); } catch (_) {} stageAsr = null; }
+}
+
+// ===================== WARMING ENGINE (CALENTAMIENTO INFANTIL) =====================
+const warmCanvas = document.getElementById('warming-canvas');
+const wctx = warmCanvas.getContext('2d');
+let warmMode = 'rocket';
+let warmRunning = false;
+let warmStartMs = 0;
+let warmRaf = null;
+let warmProgress = 0;
+let warmGuideOsc = null;
+let warmGuideGain = null;
+let warmRainbowTrail = [];
+
+function resizeWarmupCanvas() {
+  const rect = warmCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  warmCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
+  warmCanvas.height = Math.floor(270 * dpr);
+  wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function selectWarmup(mode) {
+  warmMode = mode;
+  stopWarmup();
+  ['rocket', 'coaster', 'rainbow'].forEach(k => {
+    const el = document.getElementById('warm-card-' + k);
+    el.className = k === mode
+      ? 'text-left p-3 rounded-xl border border-[var(--primary)] bg-[var(--background)] transition-all cursor-pointer'
+      : 'text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer';
+  });
+  const titles = {
+    rocket: '🚀 Cohete: Inhala 4s → Sostén 2s → Suelta "Sssssss" parejito 6s',
+    coaster: '🎢 Montaña Rusa: Haz "Brrrrr" con los labios siguiendo la curva suave',
+    rainbow: '🌈 Arcoíris: Boca cerrada haciendo "Mmmmm" pintando el arco de colores'
+  };
+  document.getElementById('warm-instruction').textContent = titles[mode];
+  warmProgress = 0;
+  warmRainbowTrail = [];
+  document.getElementById('warm-score-label').textContent = 'Progreso: 0%';
+  resizeWarmupCanvas();
+  renderWarmupFrame(0);
+}
+
+function toggleWarmupRun() {
+  if (warmRunning) stopWarmup();
+  else startWarmup();
+}
+
+function startWarmup() {
+  ensureAudio();
+  warmRunning = true;
+  warmStartMs = performance.now();
+  warmProgress = 0;
+  warmRainbowTrail = [];
+  document.getElementById('btn-warm-start').textContent = '■ Detener';
+
+  // Gentle guide tone for coaster / rainbow
+  if (warmMode !== 'rocket') {
+    warmGuideOsc = audioCtx.createOscillator();
+    warmGuideGain = audioCtx.createGain();
+    warmGuideOsc.type = 'sine';
+    warmGuideOsc.frequency.value = midiToFreq(60);
+    warmGuideGain.gain.value = 0.06;
+    warmGuideOsc.connect(warmGuideGain).connect(audioCtx.destination);
+    warmGuideOsc.start();
+  }
+  warmTick();
+}
+
+function stopWarmup() {
+  warmRunning = false;
+  if (warmRaf) cancelAnimationFrame(warmRaf);
+  if (warmGuideOsc) { try { warmGuideOsc.stop(); } catch (_) {} warmGuideOsc = null; }
+  const btn = document.getElementById('btn-warm-start');
+  if (btn) btn.textContent = '▶ Empezar Ejercicio';
+}
+
+function getLiveMicReading(demoTargetMidi) {
+  let midi = null;
+  let rms = 0;
+  if (micActive && analyser && micBuf) {
+    analyser.getFloatTimeDomainData(micBuf);
+    for (let i = 0; i < micBuf.length; i++) rms += micBuf[i] * micBuf[i];
+    rms = Math.sqrt(rms / micBuf.length);
+    updateVocalSafety(rms);
+    const hz = detectPitchHz(micBuf, audioCtx.sampleRate);
+    if (hz > 0) midi = freqToMidi(hz);
+  } else if (document.getElementById('demo-voice').checked && demoTargetMidi != null) {
+    rms = 0.14;
+    midi = demoTargetMidi + Math.sin(performance.now() * 0.008) * 0.2;
+  }
+  return { midi, rms };
+}
+
+function warmTick() {
+  if (!warmRunning) return;
+  const elapsed = (performance.now() - warmStartMs) / 1000;
+  renderWarmupFrame(elapsed);
+  warmRaf = requestAnimationFrame(warmTick);
+}
+
+function renderWarmupFrame(elapsed) {
+  const w = warmCanvas.clientWidth || 720;
+  const h = 270;
+  wctx.fillStyle = '#080b18';
+  wctx.fillRect(0, 0, w, h);
+
+  if (warmMode === 'rocket') {
+    const cycle = elapsed % 12; // 0-4 inhale, 4-6 hold, 6-12 exhale "Sssss"
+    const phase = cycle < 4 ? 'INHALA POR LA PANZA (4s)' : cycle < 6 ? 'SOSTÉN EL AIRE (2s)' : '¡SUELTA "SSSSSSS" PAREJITO! (6s)';
+    const { rms } = getLiveMicReading(60);
+    const steadyAir = cycle >= 6 && (rms > 0.018 || document.getElementById('demo-voice').checked);
+    if (warmRunning && steadyAir) warmProgress = Math.min(100, warmProgress + 0.35);
+
+    if (warmRunning) {
+      document.getElementById('warm-instruction').textContent = `🚀 ${phase}`;
+      document.getElementById('warm-score-label').textContent = `Despegue: ${Math.round(warmProgress)}%`;
+    }
+
+    // Stars background
+    wctx.fillStyle = 'rgba(255,255,255,0.22)';
+    for (let i = 0; i < 24; i++) {
+      wctx.fillRect((i * 97) % w, (i * 53 + elapsed * 18) % h, 2, 2);
+    }
+
+    // Breathing belly circle on left
+    const radius = cycle < 4 ? 26 + (cycle / 4) * 38 : cycle < 6 ? 64 : 64 - ((cycle - 6) / 6) * 38;
+    wctx.beginPath();
+    wctx.arc(w * 0.28, h * 0.54, radius, 0, Math.PI * 2);
+    wctx.fillStyle = cycle < 4 ? 'rgba(56,189,248,0.25)' : cycle < 6 ? 'rgba(250,204,21,0.25)' : 'rgba(16,185,129,0.28)';
+    wctx.fill();
+    wctx.strokeStyle = cycle < 4 ? '#38bdf8' : cycle < 6 ? '#facc15' : '#34d399';
+    wctx.lineWidth = 3;
+    wctx.stroke();
+
+    wctx.fillStyle = '#ffffff';
+    wctx.font = 'bold 13px system-ui, sans-serif';
+    wctx.textAlign = 'center';
+    wctx.fillText(cycle < 4 ? 'INHALA' : cycle < 6 ? 'SOSTÉN' : 'SSSSSS', w * 0.28, h * 0.56);
+
+    // Rocket on right climbing with progress
+    const rocketY = h - 46 - (warmProgress / 100) * (h - 95);
+    const rocketX = w * 0.72;
+    if (steadyAir) {
+      wctx.fillStyle = '#f97316';
+      wctx.beginPath();
+      wctx.moveTo(rocketX - 10, rocketY + 20);
+      wctx.lineTo(rocketX + 10, rocketY + 20);
+      wctx.lineTo(rocketX, rocketY + 42 + Math.random() * 14);
+      wctx.closePath();
+      wctx.fill();
+    }
+    wctx.font = '34px system-ui, sans-serif';
+    wctx.fillText('🚀', rocketX, rocketY + 14);
+    wctx.textAlign = 'left';
+  } else {
+    // Roller Coaster (Lip Trills C4->G4->C4) or Rainbow (Humming C4->A4->C4)
+    const isCoaster = warmMode === 'coaster';
+    const dur = 8; // 8-second smooth glide loop
+    const t = (elapsed % dur) / dur; // 0..1
+    const peakSemi = isCoaster ? 7 : 9; // G4 or A4 (safe kid range)
+    const targetMidi = 60 + Math.sin(t * Math.PI) * peakSemi;
+
+    if (warmGuideOsc && warmRunning) {
+      warmGuideOsc.frequency.setTargetAtTime(midiToFreq(targetMidi), audioCtx.currentTime, 0.04);
+    }
+
+    const { midi } = getLiveMicReading(targetMidi);
+    const onTrack = midi !== null && Math.abs(signedPitchError(midi, targetMidi)) <= 1.8;
+    if (warmRunning && onTrack) {
+      warmProgress = Math.min(100, warmProgress + 0.35);
+      document.getElementById('warm-score-label').textContent = `Progreso: ${Math.round(warmProgress)}%`;
+    }
+
+    const padX = 56, padY = 44;
+    const mapX = (u) => padX + u * (w - padX * 2);
+    const mapY = (m) => h - padY - ((m - 58) / 14) * (h - padY * 2);
+
+    // Draw guide curve
+    wctx.save();
+    wctx.lineWidth = isCoaster ? 10 : 18;
+    wctx.lineCap = 'round';
+    wctx.strokeStyle = isCoaster ? 'rgba(244,114,182,0.35)' : 'rgba(250,204,21,0.22)';
+    wctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const u = i / 60;
+      const y = mapY(60 + Math.sin(u * Math.PI) * peakSemi);
+      if (i === 0) wctx.moveTo(mapX(u), y);
+      else wctx.lineTo(mapX(u), y);
+    }
+    wctx.stroke();
+
+    // Paint rainbow colors as user hits it
+    if (!isCoaster && warmRunning && onTrack) {
+      warmRainbowTrail.push({ x: mapX(t), y: mapY(targetMidi), hue: (t * 300) % 360 });
+      if (warmRainbowTrail.length > 260) warmRainbowTrail.shift();
+    }
+    warmRainbowTrail.forEach(pt => {
+      wctx.fillStyle = `hsla(${pt.hue}, 90%, 60%, 0.85)`;
+      wctx.beginPath();
+      wctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+      wctx.fill();
+    });
+
+    // Moving target marker
+    const tx = mapX(t), ty = mapY(targetMidi);
+    wctx.fillStyle = '#38bdf8';
+    wctx.beginPath();
+    wctx.arc(tx, ty, 10, 0, Math.PI * 2);
+    wctx.fill();
+
+    // User live pitch indicator
+    if (midi !== null) {
+      let disp = midi;
+      while (disp < 58) disp += 12;
+      while (disp > 72) disp -= 12;
+      const uy = mapY(disp);
+      wctx.fillStyle = onTrack ? '#10b981' : '#facc15';
+      wctx.beginPath();
+      wctx.arc(tx, uy, 8, 0, Math.PI * 2);
+      wctx.fill();
+      wctx.strokeStyle = '#ffffff';
+      wctx.lineWidth = 2;
+      wctx.stroke();
+    }
+
+    wctx.fillStyle = '#cbd5e1';
+    wctx.font = 'bold 12px system-ui, sans-serif';
+    wctx.fillText(`Nota guía: ${midiToName(targetMidi)}`, 16, 24);
+    wctx.restore();
+  }
+}
+
+// ===================== VOCAL COACH ENGINE (LADDER, FROG, DICTION) =====================
+const coachCanvas = document.getElementById('coach-canvas');
+const cctx = coachCanvas.getContext('2d');
+let coachGame = 'ladder';
+let coachRunning = false;
+let coachRaf = null;
+let ladderStepIdx = 0;
+let ladderHoldTicks = 0;
+let ladderRoot = 60; // C4 (safe for kids)
+const LADDER_OFFSETS = [0, 2, 4, 5, 7, 5, 4, 2, 0];
+const LADDER_SYLLABLES = ['Ma (Do)', 'Me (Re)', 'Mi (Mi)', 'Mo (Fa)', 'Mu (Sol)', 'Mo (Fa)', 'Mi (Mi)', 'Me (Re)', 'Ma (Do)'];
+
+// Frog interval game
+const FROG_INTERVALS = [
+  { name: '3ra Mayor (Do → Mi)', target: 64 },
+  { name: '5ta Justa (Do → Sol)', target: 67 },
+  { name: '4ta Justa (Do → Fa)', target: 65 },
+  { name: 'Octava (Do → Do agudo)', target: 72 }
+];
+let frogRoundIdx = 0;
+let frogHoldTicks = 0;
+let frogY = 180;
+
+// Tongue Twisters (Diction)
+const TWISTERS = [
+  { lang: 'es-MX', text: 'Pepe pecas pica papas con un pico pica papas Pepe pecas' },
+  { lang: 'es-MX', text: 'Tres tristes tigres tragaban trigo en un trigal' },
+  { lang: 'es-MX', text: 'Erre con erre guitarra erre con erre barril rápido corren los carros' },
+  { lang: 'en-US', text: 'Peter Piper picked a peck of pickled peppers' },
+  { lang: 'en-US', text: 'She sells seashells by the seashore' }
+];
+let twisterIdx = 0;
+let dictionAsr = null;
+let dictionRunning = false;
+let dictionMatchedSet = new Set();
+
+function resizeCoachCanvas() {
+  const rect = coachCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  coachCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
+  coachCanvas.height = Math.floor(270 * dpr);
+  cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function selectCoachGame(game) {
+  coachGame = game;
+  stopCoach();
+  ['ladder', 'frog', 'diction'].forEach(k => {
+    const el = document.getElementById('coach-card-' + k);
+    el.className = k === game
+      ? 'text-left p-3 rounded-xl border border-[var(--primary)] bg-[var(--background)] transition-all cursor-pointer'
+      : 'text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer';
+  });
+  document.getElementById('coach-canvas-wrap').classList.toggle('hidden', game === 'diction');
+  document.getElementById('coach-diction-wrap').classList.toggle('hidden', game !== 'diction');
+
+  if (game === 'diction') {
+    renderTwister();
+  } else {
+    ladderStepIdx = 0;
+    ladderHoldTicks = 0;
+    frogHoldTicks = 0;
+    document.getElementById('coach-instruction').textContent = game === 'ladder'
+      ? '🎹 Escalera: canta cada sílaba manteniendo el escalón iluminado'
+      : '🐸 Salta la Rana: oye la nota meta y lleva la ranita a la hoja brillante';
+    resizeCoachCanvas();
+    renderCoachFrame();
+  }
+}
+
+function playTone(midi, dur = 0.55) {
+  ensureAudio();
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.value = midiToFreq(midi);
+  const now = audioCtx.currentTime;
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.18, now + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  osc.connect(g).connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
+}
+
+function playCoachReferenceNote() {
+  if (coachGame === 'ladder') {
+    playTone(ladderRoot + LADDER_OFFSETS[ladderStepIdx], 0.7);
+  } else if (coachGame === 'frog') {
+    playTone(60, 0.4);
+    setTimeout(() => playTone(FROG_INTERVALS[frogRoundIdx].target, 0.75), 450);
+  }
+}
+
+function toggleCoachRun() {
+  if (coachRunning) stopCoach();
+  else startCoach();
+}
+
+function startCoach() {
+  ensureAudio();
+  coachRunning = true;
+  document.getElementById('btn-coach-start').textContent = '■ Detener';
+  playCoachReferenceNote();
+  coachTick();
+}
+
+function stopCoach() {
+  coachRunning = false;
+  if (coachRaf) cancelAnimationFrame(coachRaf);
+  const btn = document.getElementById('btn-coach-start');
+  if (btn) btn.textContent = '▶ Empezar Reto';
+  stopDictionAsr();
+}
+
+function coachTick() {
+  if (!coachRunning) return;
+  renderCoachFrame();
+  coachRaf = requestAnimationFrame(coachTick);
+}
+
+function renderCoachFrame() {
+  const w = coachCanvas.clientWidth || 720;
+  const h = 270;
+  cctx.fillStyle = '#080b18';
+  cctx.fillRect(0, 0, w, h);
+
+  if (coachGame === 'ladder') {
+    const targetMidi = ladderRoot + LADDER_OFFSETS[ladderStepIdx];
+    const { midi } = getLiveMicReading(targetMidi);
+    const hit = midi !== null && Math.abs(signedPitchError(midi, targetMidi)) <= 1.2;
+
+    if (coachRunning && hit) {
+      ladderHoldTicks++;
+      if (ladderHoldTicks >= 28) {
+        ladderHoldTicks = 0;
+        ladderStepIdx = (ladderStepIdx + 1) % LADDER_OFFSETS.length;
+        if (ladderStepIdx === 0) ladderRoot = ladderRoot >= 64 ? 60 : ladderRoot + 1;
+        playCoachReferenceNote();
+      }
+    } else if (ladderHoldTicks > 0) {
+      ladderHoldTicks = Math.max(0, ladderHoldTicks - 1);
+    }
+
+    const steps = 9;
+    const stepW = (w - 60) / steps;
+    for (let i = 0; i < steps; i++) {
+      const m = ladderRoot + LADDER_OFFSETS[i];
+      const x = 30 + i * stepW;
+      const y = h - 55 - (LADDER_OFFSETS[i] / 7) * 145;
+      const isCur = i === ladderStepIdx;
+      const isDone = i < ladderStepIdx;
+
+      cctx.fillStyle = isCur ? (hit ? '#10b981' : '#38bdf8') : isDone ? 'rgba(16,185,129,0.45)' : 'rgba(255,255,255,0.12)';
+      roundRect(cctx, x + 4, y - 14, stepW - 8, 28, 8);
+      cctx.fill();
+
+      cctx.fillStyle = '#ffffff';
+      cctx.font = 'bold 11px system-ui, sans-serif';
+      cctx.textAlign = 'center';
+      cctx.fillText(isDone ? '★' : midiToName(m), x + stepW / 2, y + 4);
+
+      if (isCur) {
+        // Fill progress ring/bar
+        cctx.fillStyle = '#facc15';
+        roundRect(cctx, x + 6, y + 18, ((stepW - 12) * ladderHoldTicks) / 28, 5, 3);
+        cctx.fill();
+        cctx.fillStyle = '#facc15';
+        cctx.fillText(LADDER_SYLLABLES[i], x + stepW / 2, y - 22);
+      }
+    }
+    cctx.textAlign = 'left';
+    cctx.fillStyle = '#cbd5e1';
+    cctx.font = 'bold 12px system-ui, sans-serif';
+    cctx.fillText(`Tu nota: ${midi ? midiToName(midi) : '--'} · Meta: ${midiToName(targetMidi)}`, 16, 24);
+  } else if (coachGame === 'frog') {
+    const round = FROG_INTERVALS[frogRoundIdx];
+    const targetMidi = round.target;
+    const { midi } = getLiveMicReading(targetMidi);
+    const hit = midi !== null && Math.abs(signedPitchError(midi, targetMidi)) <= 1.2;
+
+    if (coachRunning && hit) {
+      frogHoldTicks++;
+      if (frogHoldTicks >= 32) {
+        frogHoldTicks = 0;
+        frogRoundIdx = (frogRoundIdx + 1) % FROG_INTERVALS.length;
+        playCoachReferenceNote();
+      }
+    }
+
+    const mapY = (m) => h - 42 - ((m - 58) / 16) * (h - 86);
+    const targetY = mapY(targetMidi);
+
+    // Pond water lines
+    cctx.strokeStyle = 'rgba(56,189,248,0.12)';
+    for (let i = 1; i <= 4; i++) {
+      cctx.beginPath(); cctx.moveTo(0, (h / 5) * i); cctx.lineTo(w, (h / 5) * i); cctx.stroke();
+    }
+
+    // Root lily pad (left) + Target glowing lily pad (right)
+    cctx.fillStyle = 'rgba(52,211,153,0.3)';
+    cctx.beginPath(); cctx.ellipse(w * 0.25, mapY(60), 42, 16, 0, 0, Math.PI * 2); cctx.fill();
+    cctx.fillStyle = hit ? '#10b981' : '#38bdf8';
+    cctx.beginPath(); cctx.ellipse(w * 0.72, targetY, 48, 18, 0, 0, Math.PI * 2); cctx.fill();
+
+    // Frog follows live voice pitch vertically
+    let desiredY = mapY(60);
+    if (midi !== null) {
+      let disp = midi;
+      while (disp < 58) disp += 12;
+      while (disp > 74) disp -= 12;
+      desiredY = mapY(disp);
+    }
+    frogY += (desiredY - frogY) * 0.2;
+
+    cctx.font = '32px system-ui, sans-serif';
+    cctx.textAlign = 'center';
+    cctx.fillText('🐸', hit ? w * 0.72 : w * 0.48, frogY + 8);
+
+    cctx.fillStyle = '#ffffff';
+    cctx.font = 'bold 12px system-ui, sans-serif';
+    cctx.fillText('Base C4', w * 0.25, mapY(60) + 32);
+    cctx.fillText(`Meta ${midiToName(targetMidi)} (${Math.round((frogHoldTicks / 32) * 100)}%)`, w * 0.72, targetY + 34);
+
+    cctx.textAlign = 'left';
+    cctx.fillStyle = '#facc15';
+    cctx.fillText(`Reto: ${round.name}`, 16, 24);
+  }
+}
+
+function renderTwister() {
+  const tw = TWISTERS[twisterIdx];
+  const words = tw.text.split(' ');
+  const html = words.map(w => {
+    const matched = dictionMatchedSet.has(normalizeText(w));
+    return `<span class="inline-block mx-1 px-1.5 py-0.5 rounded-lg transition-colors" style="background:${matched ? 'rgba(16,185,129,0.25)' : 'transparent'}; color:${matched ? '#34d399' : '#ffffff'};">${escapeHtml(w)}</span>`;
+  }).join(' ');
+  document.getElementById('diction-words').innerHTML = html;
+  const pct = Math.round((dictionMatchedSet.size / new Set(words.map(normalizeText)).size) * 100);
+  document.getElementById('diction-score').textContent = `Claridad: ${Math.min(100, pct)}%`;
+}
+
+function nextTwister() {
+  twisterIdx = (twisterIdx + 1) % TWISTERS.length;
+  dictionMatchedSet = new Set();
+  renderTwister();
+  if (dictionRunning) { stopDictionAsr(); startDictionAsr(); }
+}
+
+function toggleDictionAsr() {
+  if (dictionRunning) stopDictionAsr();
+  else startDictionAsr();
+}
+
+function startDictionAsr() {
+  if (!SpeechRec) {
+    document.getElementById('diction-heard').textContent = 'Web Speech API requiere Chrome o Edge';
+    return;
+  }
+  dictionMatchedSet = new Set();
+  renderTwister();
+  dictionAsr = new SpeechRec();
+  dictionAsr.continuous = true;
+  dictionAsr.interimResults = true;
+  dictionAsr.lang = TWISTERS[twisterIdx].lang;
+  dictionAsr.onresult = (ev) => {
+    let txt = '';
+    for (let i = 0; i < ev.results.length; i++) txt += ' ' + ev.results[i][0].transcript;
+    txt = txt.trim();
+    document.getElementById('diction-heard').textContent = txt || '...';
+    normalizeText(txt).split(' ').forEach(tok => { if (tok) dictionMatchedSet.add(tok); });
+    renderTwister();
+  };
+  dictionAsr.onend = () => { if (dictionRunning) { try { dictionAsr.start(); } catch (_) {} } };
+  dictionAsr.start();
+  dictionRunning = true;
+  document.getElementById('btn-diction-start').textContent = '■ Detener Mic de Palabras';
+}
+
+function stopDictionAsr() {
+  dictionRunning = false;
+  if (dictionAsr) { try { dictionAsr.stop(); } catch (_) {} dictionAsr = null; }
+  const btn = document.getElementById('btn-diction-start');
+  if (btn) btn.textContent = '🎙️ Iniciar Mic de Palabras';
+}
+
 // Init
 populateDropdown();
 loadSongById(SONGS[0].id);
 resizeCanvas();
 renderHighway(0);
+renderTwister();
 </script>
 </body>
 </html>
