@@ -38,9 +38,11 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg font-bold tracking-tight">VOCAL STAGE</h1>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
-              Warming · Coach · Karaoke
-            </span>
+            <button id="btn-notation-toggle" onclick="toggleNotation()"
+              class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer transition-colors"
+              style="color: #38bdf8;" title="Cambiar notación musical">
+              🎵 Notas: Do-Re-Mi
+            </button>
           </div>
           <p class="text-xs text-[var(--muted-foreground)] truncate">
             Calentamiento infantil · Vocal Coach · Karaoke estilo Rock Band (10 canciones + Packs)
@@ -72,6 +74,32 @@
         </button>
       </nav>
     </header>
+
+    <!-- ALWAYS-VISIBLE GLOBAL LIVE MIC & TONE MONITOR -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleMic()"
+          class="px-3 py-1.5 rounded-xl font-bold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] flex items-center gap-1.5 cursor-pointer">
+          <span id="global-mic-dot" class="w-2.5 h-2.5 rounded-full bg-[var(--muted-foreground)]"></span>
+          <span class="mic-sync-label">Activar Mic</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="text-[var(--muted-foreground)] hidden sm:inline">Escuchando:</span>
+          <div class="w-24 sm:w-36 h-3 rounded-full overflow-hidden bg-[var(--background)] border border-[var(--border)]">
+            <div id="global-vu-bar" class="h-full rounded-full transition-all duration-75" style="width: 0%; background: linear-gradient(90deg, #10b981, #38bdf8, #f59e0b);"></div>
+          </div>
+          <span id="global-mic-state" class="font-mono text-[var(--muted-foreground)]">Mic apagado</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <span class="text-[var(--muted-foreground)]">Tu tono en vivo:</span>
+          <strong id="global-live-note" class="font-mono text-sm" style="color: #38bdf8;">--</strong>
+          <span id="global-live-cents" class="font-mono text-[var(--muted-foreground)]"></span>
+        </div>
+      </div>
+    </div>
 
     <!-- Vocal Safety Gentle Alert Banner (hidden unless shouting/clipping) -->
     <div id="vocal-safety-banner" class="hidden px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-between border"
@@ -402,7 +430,7 @@
           <div>
             <h2 class="text-sm font-bold">🎓 Vocal Coach Interactivo (Afinación, Oído y Dicción)</h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              Rango vocal cómodo y seguro (C4–D5) · Practica escalas, saltos de notas y trabalenguas antes de tu canción.
+              Rango vocal cómodo y seguro (Do4–Re5) · Practica escalas, saltos de notas y trabalenguas antes de tu canción.
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -500,12 +528,31 @@
    - 3 Live Scores: Pitch Accuracy, Timbre/Hold Stability, Rock Band Combo Score
    ============================================================================ */
 
-const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const NOTE_NAMES_SOLFEO = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+const NOTE_NAMES_ANGLO  = ['C',  'C#',  'D',  'D#',  'E',  'F',  'F#',  'G',   'G#',   'A',  'A#',  'B'];
+let notationMode = 'solfeo'; // Default: Do, Re, Mi, Fa, Sol, La, Si
+
 function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 function freqToMidi(f) { return 69 + 12 * Math.log2(f / 440); }
-function midiToName(m) {
+function midiToName(m, includeOctave = true) {
   const r = Math.round(m);
-  return NOTE_NAMES[((r % 12) + 12) % 12] + (Math.floor(r / 12) - 1);
+  const arr = notationMode === 'solfeo' ? NOTE_NAMES_SOLFEO : NOTE_NAMES_ANGLO;
+  const base = arr[((r % 12) + 12) % 12];
+  return includeOctave ? base + (Math.floor(r / 12) - 1) : base;
+}
+function midiCentsHint(m) {
+  const diff = m - Math.round(m);
+  const cents = Math.round(diff * 100);
+  if (Math.abs(cents) <= 15) return '● justo';
+  return cents > 0 ? `+${cents}¢ (alto)` : `${cents}¢ (bajo)`;
+}
+function toggleNotation() {
+  notationMode = notationMode === 'solfeo' ? 'anglo' : 'solfeo';
+  const btn = document.getElementById('btn-notation-toggle');
+  if (btn) btn.textContent = notationMode === 'solfeo' ? '🎵 Notas: Do-Re-Mi' : '🎵 Notas: C-D-E';
+  if (typeof renderHighway === 'function') renderHighway(getBeat());
+  if (typeof renderWarmupFrame === 'function') renderWarmupFrame(0);
+  if (typeof renderCoachFrame === 'function') renderCoachFrame();
 }
 
 // Helper to build clean phrase/note timeline from compact notation
@@ -1140,11 +1187,41 @@ function scheduleGuideVocalNote(note, time) {
 
 // ===================== MIC PITCH DETECTION & VOCAL SAFETY =====================
 let lastMicRms = 0;
+let lastGlobalMidi = null;
 let safetyHideTimer = null;
+let globalMicRaf = null;
 
 function syncMicLabels(text) {
-  document.getElementById('mic-text').textContent = text;
+  const mText = document.getElementById('mic-text');
+  if (mText) mText.textContent = text;
   document.querySelectorAll('.mic-sync-label').forEach(el => { el.textContent = text; });
+}
+
+function updateGlobalMicBar(rms, midi) {
+  const vu = document.getElementById('global-vu-bar');
+  const st = document.getElementById('global-mic-state');
+  const nt = document.getElementById('global-live-note');
+  const ct = document.getElementById('global-live-cents');
+  if (!vu) return;
+  const pct = Math.min(100, Math.round(rms * 380));
+  vu.style.width = pct + '%';
+  if (!micActive) {
+    st.textContent = 'Mic apagado';
+    st.style.color = 'var(--muted-foreground)';
+  } else if (rms > 0.012) {
+    st.textContent = rms > 0.04 ? 'Voz clara ✓' : 'Aire / suave ✓';
+    st.style.color = '#34d399';
+  } else {
+    st.textContent = 'Escuchando...';
+    st.style.color = '#94a3b8';
+  }
+  if (midi !== null && Number.isFinite(midi)) {
+    nt.textContent = midiToName(midi);
+    ct.textContent = midiCentsHint(midi);
+  } else {
+    nt.textContent = '--';
+    ct.textContent = '';
+  }
 }
 
 function updateVocalSafety(rms) {
@@ -1158,12 +1235,42 @@ function updateVocalSafety(rms) {
   }
 }
 
+function globalMicLoop() {
+  if (!micActive || !analyser || !micBuf) return;
+  // Read live mic continuously for top bar + idle pitch ball preview
+  analyser.getFloatTimeDomainData(micBuf);
+  let rms = 0;
+  for (let i = 0; i < micBuf.length; i++) rms += micBuf[i] * micBuf[i];
+  rms = Math.sqrt(rms / micBuf.length);
+  updateVocalSafety(rms);
+  const hz = detectPitchHz(micBuf, audioCtx.sampleRate);
+  const raw = hz > 0 ? freqToMidi(hz) : null;
+  lastGlobalMidi = raw === null ? null : (lastGlobalMidi === null ? raw : lastGlobalMidi * 0.65 + raw * 0.35);
+  updateGlobalMicBar(rms, lastGlobalMidi);
+
+  // If user is on Warming or Coach tab (even before pressing Empezar), keep the pitch ball alive!
+  const warmSec = document.getElementById('tab-warming');
+  const coachSec = document.getElementById('tab-coach');
+  if (warmSec && !warmSec.classList.contains('hidden') && !warmRunning && typeof renderWarmupFrame === 'function') {
+    renderWarmupFrame(0);
+  } else if (coachSec && !coachSec.classList.contains('hidden') && !coachRunning && typeof renderCoachFrame === 'function') {
+    renderCoachFrame();
+  }
+  globalMicRaf = requestAnimationFrame(globalMicLoop);
+}
+
 async function toggleMic() {
   if (micActive) {
     if (micStream) micStream.getTracks().forEach(t => t.stop());
+    if (globalMicRaf) cancelAnimationFrame(globalMicRaf);
     micActive = false;
+    lastMicRms = 0;
+    lastGlobalMidi = null;
     document.getElementById('mic-dot').style.background = 'var(--muted-foreground)';
+    const gDot = document.getElementById('global-mic-dot');
+    if (gDot) gDot.style.background = 'var(--muted-foreground)';
     syncMicLabels('Activar Mic');
+    updateGlobalMicBar(0, null);
     return;
   }
   try {
@@ -1178,7 +1285,10 @@ async function toggleMic() {
     src.connect(analyser);
     micActive = true;
     document.getElementById('mic-dot').style.background = '#10b981';
+    const gDot = document.getElementById('global-mic-dot');
+    if (gDot) gDot.style.background = '#10b981';
     syncMicLabels('Mic Activo');
+    globalMicLoop();
   } catch (err) {
     document.getElementById('demo-voice').checked = true;
     syncMicLabels('Sin Mic (Demo)');
@@ -2099,11 +2209,93 @@ function getLiveMicReading(demoTargetMidi) {
     updateVocalSafety(rms);
     const hz = detectPitchHz(micBuf, audioCtx.sampleRate);
     if (hz > 0) midi = freqToMidi(hz);
+    updateGlobalMicBar(rms, midi);
   } else if (document.getElementById('demo-voice').checked && demoTargetMidi != null) {
     rms = 0.14;
     midi = demoTargetMidi + Math.sin(performance.now() * 0.008) * 0.2;
   }
   return { midi, rms };
+}
+
+// Shared visual helper: draws Do-Re-Mi-Fa-Sol-La-Si horizontal guide lines on left margin
+function drawNoteScaleAxis(c, w, h, padTop, padBottom, minM, maxM, highlightMidi = null) {
+  const naturalOffsets = new Set([0, 2, 4, 5, 7, 9, 11]); // Do Re Mi Fa Sol La Si
+  const mapY = (m) => h - padBottom - ((m - minM) / Math.max(1, maxM - minM)) * (h - padTop - padBottom);
+
+  c.save();
+  for (let m = Math.ceil(minM); m <= Math.floor(maxM); m++) {
+    const isNat = naturalOffsets.has(((m % 12) + 12) % 12);
+    const isTarget = highlightMidi !== null && Math.round(highlightMidi) === m;
+    if (!isNat && !isTarget) continue;
+    const y = mapY(m);
+    c.strokeStyle = isTarget ? 'rgba(56,189,248,0.42)' : 'rgba(255,255,255,0.08)';
+    c.lineWidth = isTarget ? 1.8 : 1;
+    c.beginPath();
+    c.moveTo(56, y);
+    c.lineTo(w - 14, y);
+    c.stroke();
+
+    c.fillStyle = isTarget ? '#38bdf8' : '#94a3b8';
+    c.font = isTarget ? 'bold 11px system-ui, sans-serif' : '11px system-ui, sans-serif';
+    c.textAlign = 'right';
+    c.fillText(midiToName(m), 50, y + 4);
+  }
+  c.textAlign = 'left';
+  c.restore();
+  return mapY;
+}
+
+// Shared visual helper: ALWAYS draws the user's pitch ball (parked at bottom when silent!)
+function drawAlwaysVisiblePitchBall(c, x, mapY, h, padBottom, midi, targetMidi, minM, maxM) {
+  c.save();
+  if (midi === null) {
+    // Parked smoothly at bottom so user always sees where the ball lives
+    const parkY = h - Math.max(18, padBottom * 0.45);
+    c.fillStyle = 'rgba(148,163,184,0.35)';
+    c.beginPath();
+    c.arc(x, parkY, 9, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.45)';
+    c.lineWidth = 2;
+    c.stroke();
+    c.fillStyle = '#94a3b8';
+    c.font = 'bold 11px system-ui, sans-serif';
+    c.fillText('● Tu voz (en silencio)', x + 14, parkY + 4);
+    c.restore();
+    return { onTarget: false, cue: 'Canta para subir la pelotita' };
+  }
+
+  let disp = midi;
+  while (disp < minM) disp += 12;
+  while (disp > maxM) disp -= 12;
+  const uy = mapY(disp);
+  const err = targetMidi !== null ? signedPitchError(midi, targetMidi) : 0;
+  const onTarget = targetMidi !== null && Math.abs(err) <= 1.3;
+  const cue = targetMidi === null
+    ? `${midiToName(midi)} ${midiCentsHint(midi)}`
+    : onTarget
+      ? `● ¡EN TONO! (${midiToName(midi)})`
+      : err < 0
+        ? `▲ SUBE (${midiToName(midi)})`
+        : `▼ BAJA (${midiToName(midi)})`;
+
+  c.shadowColor = onTarget ? '#10b981' : '#facc15';
+  c.shadowBlur = 16;
+  c.fillStyle = onTarget ? '#10b981' : '#facc15';
+  c.beginPath();
+  c.arc(x, uy, 10, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = '#ffffff';
+  c.lineWidth = 2.5;
+  c.stroke();
+  c.shadowBlur = 0;
+
+  c.fillStyle = onTarget ? '#34d399' : '#facc15';
+  c.font = 'bold 12px system-ui, sans-serif';
+  const labelX = x > (c.canvas.clientWidth || 700) - 180 ? x - 150 : x + 14;
+  c.fillText(cue, labelX, uy + 4);
+  c.restore();
+  return { onTarget, cue };
 }
 
 function warmTick() {
@@ -2120,16 +2312,21 @@ function renderWarmupFrame(elapsed) {
   wctx.fillRect(0, 0, w, h);
 
   if (warmMode === 'rocket') {
-    const cycle = elapsed % 12; // 0-4 inhale, 4-6 hold, 6-12 exhale "Sssss"
-    const phase = cycle < 4 ? 'INHALA POR LA PANZA (4s)' : cycle < 6 ? 'SOSTÉN EL AIRE (2s)' : '¡SUELTA "SSSSSSS" PAREJITO! (6s)';
+    const cycle = warmRunning ? (elapsed % 12) : 0; // 0-4 inhale, 4-6 hold, 6-12 exhale "Sssss"
+    const phase = !warmRunning
+      ? 'Activa el mic y presiona ▶ Empezar (verás tu respiración en vivo abajo)'
+      : cycle < 4
+        ? '1/3 INHALA POR LA PANZA (4s) — infla el globo'
+        : cycle < 6
+          ? '2/3 SOSTÉN EL AIRE (2s) — sin tensar hombros'
+          : '3/3 ¡SUELTA "SSSSSSS" PAREJITO! (6s) — sube el cohete';
     const { rms } = getLiveMicReading(60);
-    const steadyAir = cycle >= 6 && (rms > 0.018 || document.getElementById('demo-voice').checked);
-    if (warmRunning && steadyAir) warmProgress = Math.min(100, warmProgress + 0.35);
+    const airDetected = rms > 0.012 || document.getElementById('demo-voice').checked;
+    const steadyAir = warmRunning && cycle >= 6 && airDetected;
+    if (steadyAir) warmProgress = Math.min(100, warmProgress + 0.35);
 
-    if (warmRunning) {
-      document.getElementById('warm-instruction').textContent = `🚀 ${phase}`;
-      document.getElementById('warm-score-label').textContent = `Despegue: ${Math.round(warmProgress)}%`;
-    }
+    document.getElementById('warm-instruction').textContent = `🚀 ${phase}`;
+    document.getElementById('warm-score-label').textContent = `Despegue: ${Math.round(warmProgress)}%`;
 
     // Stars background
     wctx.fillStyle = 'rgba(255,255,255,0.22)';
@@ -2138,9 +2335,9 @@ function renderWarmupFrame(elapsed) {
     }
 
     // Breathing belly circle on left
-    const radius = cycle < 4 ? 26 + (cycle / 4) * 38 : cycle < 6 ? 64 : 64 - ((cycle - 6) / 6) * 38;
+    const radius = !warmRunning ? 40 : cycle < 4 ? 26 + (cycle / 4) * 38 : cycle < 6 ? 64 : 64 - ((cycle - 6) / 6) * 38;
     wctx.beginPath();
-    wctx.arc(w * 0.28, h * 0.54, radius, 0, Math.PI * 2);
+    wctx.arc(w * 0.24, h * 0.45, radius, 0, Math.PI * 2);
     wctx.fillStyle = cycle < 4 ? 'rgba(56,189,248,0.25)' : cycle < 6 ? 'rgba(250,204,21,0.25)' : 'rgba(16,185,129,0.28)';
     wctx.fill();
     wctx.strokeStyle = cycle < 4 ? '#38bdf8' : cycle < 6 ? '#facc15' : '#34d399';
@@ -2150,11 +2347,40 @@ function renderWarmupFrame(elapsed) {
     wctx.fillStyle = '#ffffff';
     wctx.font = 'bold 13px system-ui, sans-serif';
     wctx.textAlign = 'center';
-    wctx.fillText(cycle < 4 ? 'INHALA' : cycle < 6 ? 'SOSTÉN' : 'SSSSSS', w * 0.28, h * 0.56);
+    wctx.fillText(!warmRunning ? 'LISTO' : cycle < 4 ? 'INHALA' : cycle < 6 ? 'SOSTÉN' : 'SSSSSS', w * 0.24, h * 0.47);
+
+    // Live Air / Sound Meter right in the center so user clearly sees inhale & exhale!
+    const meterX = w * 0.42, meterY = h * 0.30, meterW = Math.max(120, w * 0.22), meterH = 88;
+    wctx.fillStyle = 'rgba(255,255,255,0.05)';
+    roundRect(wctx, meterX, meterY, meterW, meterH, 12);
+    wctx.fill();
+    wctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    wctx.stroke();
+
+    wctx.textAlign = 'left';
+    wctx.fillStyle = '#94a3b8';
+    wctx.font = 'bold 11px system-ui, sans-serif';
+    wctx.fillText('LO QUE ESCUCHA TU MIC:', meterX + 10, meterY + 18);
+
+    // Green target zone bar
+    const barX = meterX + 10, barY = meterY + 32, barW = meterW - 20, barH = 18;
+    wctx.fillStyle = 'rgba(255,255,255,0.08)';
+    roundRect(wctx, barX, barY, barW, barH, 9);
+    wctx.fill();
+    const fillW = Math.min(barW, Math.max(4, rms * 380 * (barW / 100)));
+    wctx.fillStyle = airDetected ? '#10b981' : '#64748b';
+    roundRect(wctx, barX, barY, fillW, barH, 9);
+    wctx.fill();
+
+    wctx.fillStyle = airDetected ? '#34d399' : '#94a3b8';
+    wctx.font = 'bold 11px system-ui, sans-serif';
+    const airMsg = !micActive ? 'Activa el micrófono arriba' : airDetected ? (cycle < 4 && warmRunning ? '✓ Escucho tu inhalación' : '✓ ¡Aire constante detectado!') : 'Silencio (sopla "Ssssss")';
+    wctx.fillText(airMsg, barX, barY + 36);
 
     // Rocket on right climbing with progress
+    wctx.textAlign = 'center';
     const rocketY = h - 46 - (warmProgress / 100) * (h - 95);
-    const rocketX = w * 0.72;
+    const rocketX = w * 0.80;
     if (steadyAir) {
       wctx.fillStyle = '#f97316';
       wctx.beginPath();
@@ -2168,11 +2394,11 @@ function renderWarmupFrame(elapsed) {
     wctx.fillText('🚀', rocketX, rocketY + 14);
     wctx.textAlign = 'left';
   } else {
-    // Roller Coaster (Lip Trills C4->G4->C4) or Rainbow (Humming C4->A4->C4)
+    // Roller Coaster (Lip Trills: "Brrrrr" like a car motor) or Rainbow (Humming: "Mmmmm")
     const isCoaster = warmMode === 'coaster';
-    const dur = 8; // 8-second smooth glide loop
-    const t = (elapsed % dur) / dur; // 0..1
-    const peakSemi = isCoaster ? 7 : 9; // G4 or A4 (safe kid range)
+    const dur = 8;
+    const t = warmRunning ? ((elapsed % dur) / dur) : 0;
+    const peakSemi = isCoaster ? 7 : 9; // Do4 -> Sol4 or Do4 -> La4
     const targetMidi = 60 + Math.sin(t * Math.PI) * peakSemi;
 
     if (warmGuideOsc && warmRunning) {
@@ -2180,15 +2406,18 @@ function renderWarmupFrame(elapsed) {
     }
 
     const { midi } = getLiveMicReading(targetMidi);
-    const onTrack = midi !== null && Math.abs(signedPitchError(midi, targetMidi)) <= 1.8;
-    if (warmRunning && onTrack) {
-      warmProgress = Math.min(100, warmProgress + 0.35);
-      document.getElementById('warm-score-label').textContent = `Progreso: ${Math.round(warmProgress)}%`;
-    }
+    const minM = 58, maxM = 72;
+    const padX = 68, padTop = 36, padBottom = 38;
+    const mapX = (u) => padX + u * (w - padX - 24);
+    const mapY = drawNoteScaleAxis(wctx, w, h, padTop, padBottom, minM, maxM, targetMidi);
 
-    const padX = 56, padY = 44;
-    const mapX = (u) => padX + u * (w - padX * 2);
-    const mapY = (m) => h - padY - ((m - 58) / 14) * (h - padY * 2);
+    // Clear kid-friendly explanation right inside the stage
+    wctx.fillStyle = '#cbd5e1';
+    wctx.font = 'bold 12px system-ui, sans-serif';
+    const helperText = isCoaster
+      ? `🎢 Junta labios flojitos y haz "Brrrrr" como cochecito · Rango: ${midiToName(60)} → ${midiToName(67)}`
+      : `🌈 Boca cerrada haciendo "Mmmmm" suave · Rango: ${midiToName(60)} → ${midiToName(69)}`;
+    wctx.fillText(helperText, 64, 22);
 
     // Draw guide curve
     wctx.save();
@@ -2203,11 +2432,18 @@ function renderWarmupFrame(elapsed) {
       else wctx.lineTo(mapX(u), y);
     }
     wctx.stroke();
+    wctx.restore();
 
-    // Paint rainbow colors as user hits it
-    if (!isCoaster && warmRunning && onTrack) {
-      warmRainbowTrail.push({ x: mapX(t), y: mapY(targetMidi), hue: (t * 300) % 360 });
-      if (warmRainbowTrail.length > 260) warmRainbowTrail.shift();
+    const tx = mapX(t), ty = mapY(targetMidi);
+    const { onTarget } = drawAlwaysVisiblePitchBall(wctx, tx, mapY, h, padBottom, midi, warmRunning ? targetMidi : null, minM, maxM);
+
+    if (warmRunning && onTarget) {
+      warmProgress = Math.min(100, warmProgress + 0.35);
+      document.getElementById('warm-score-label').textContent = `Progreso: ${Math.round(warmProgress)}%`;
+      if (!isCoaster) {
+        warmRainbowTrail.push({ x: tx, y: ty, hue: (t * 300) % 360 });
+        if (warmRainbowTrail.length > 260) warmRainbowTrail.shift();
+      }
     }
     warmRainbowTrail.forEach(pt => {
       wctx.fillStyle = `hsla(${pt.hue}, 90%, 60%, 0.85)`;
@@ -2216,32 +2452,14 @@ function renderWarmupFrame(elapsed) {
       wctx.fill();
     });
 
-    // Moving target marker
-    const tx = mapX(t), ty = mapY(targetMidi);
+    // Moving guide target marker
     wctx.fillStyle = '#38bdf8';
     wctx.beginPath();
-    wctx.arc(tx, ty, 10, 0, Math.PI * 2);
+    wctx.arc(tx, ty, 9, 0, Math.PI * 2);
     wctx.fill();
-
-    // User live pitch indicator
-    if (midi !== null) {
-      let disp = midi;
-      while (disp < 58) disp += 12;
-      while (disp > 72) disp -= 12;
-      const uy = mapY(disp);
-      wctx.fillStyle = onTrack ? '#10b981' : '#facc15';
-      wctx.beginPath();
-      wctx.arc(tx, uy, 8, 0, Math.PI * 2);
-      wctx.fill();
-      wctx.strokeStyle = '#ffffff';
-      wctx.lineWidth = 2;
-      wctx.stroke();
-    }
-
-    wctx.fillStyle = '#cbd5e1';
-    wctx.font = 'bold 12px system-ui, sans-serif';
-    wctx.fillText(`Nota guía: ${midiToName(targetMidi)}`, 16, 24);
-    wctx.restore();
+    wctx.fillStyle = '#ffffff';
+    wctx.font = 'bold 11px system-ui, sans-serif';
+    wctx.fillText(midiToName(targetMidi), tx - 14, ty - 14);
   }
 }
 
@@ -2253,19 +2471,22 @@ let coachRunning = false;
 let coachRaf = null;
 let ladderStepIdx = 0;
 let ladderHoldTicks = 0;
-let ladderRoot = 60; // C4 (safe for kids)
+let ladderRoot = 60; // Do4 (safe for kids)
 const LADDER_OFFSETS = [0, 2, 4, 5, 7, 5, 4, 2, 0];
-const LADDER_SYLLABLES = ['Ma (Do)', 'Me (Re)', 'Mi (Mi)', 'Mo (Fa)', 'Mu (Sol)', 'Mo (Fa)', 'Mi (Mi)', 'Me (Re)', 'Ma (Do)'];
+const LADDER_SYLLABLES = ['Ma', 'Me', 'Mi', 'Mo', 'Mu', 'Mo', 'Mi', 'Me', 'Ma'];
 
-// Frog interval game
+// Frog 2-step guided interval game (Step 1: Anchor on Do4 -> Step 2: Jump to Target!)
 const FROG_INTERVALS = [
-  { name: '3ra Mayor (Do → Mi)', target: 64 },
-  { name: '5ta Justa (Do → Sol)', target: 67 },
-  { name: '4ta Justa (Do → Fa)', target: 65 },
-  { name: 'Octava (Do → Do agudo)', target: 72 }
+  { name: 'Paso corto (Do → Re)', root: 60, target: 62 },
+  { name: '3ra Mayor (Do → Mi)',  root: 60, target: 64 },
+  { name: '4ta Justa (Do → Fa)',  root: 60, target: 65 },
+  { name: '5ta Justa (Do → Sol)', root: 60, target: 67 },
+  { name: 'Octava (Do → Do agudo)', root: 60, target: 72 }
 ];
 let frogRoundIdx = 0;
-let frogHoldTicks = 0;
+let frogPhase = 'anchor'; // 'anchor' (hold root first) -> 'jump' (hold target)
+let frogAnchorTicks = 0;
+let frogJumpTicks = 0;
 let frogY = 180;
 
 // Tongue Twisters (Diction)
@@ -2279,7 +2500,6 @@ const TWISTERS = [
 let twisterIdx = 0;
 let dictionAsr = null;
 let dictionRunning = false;
-let dictionMatchedSet = new Set();
 
 function resizeCoachCanvas() {
   const rect = coachCanvas.getBoundingClientRect();
@@ -2306,10 +2526,12 @@ function selectCoachGame(game) {
   } else {
     ladderStepIdx = 0;
     ladderHoldTicks = 0;
-    frogHoldTicks = 0;
+    frogPhase = 'anchor';
+    frogAnchorTicks = 0;
+    frogJumpTicks = 0;
     document.getElementById('coach-instruction').textContent = game === 'ladder'
-      ? '🎹 Escalera: canta cada sílaba manteniendo el escalón iluminado'
-      : '🐸 Salta la Rana: oye la nota meta y lleva la ranita a la hoja brillante';
+      ? '🎹 Escalera: apunta tu pelotita de voz al escalón iluminado y sostenlo'
+      : '🐸 Ranita: Paso 1 mantén Do4 para caminar → Paso 2 salta a la nota meta';
     resizeCoachCanvas();
     renderCoachFrame();
   }
@@ -2334,8 +2556,12 @@ function playCoachReferenceNote() {
   if (coachGame === 'ladder') {
     playTone(ladderRoot + LADDER_OFFSETS[ladderStepIdx], 0.7);
   } else if (coachGame === 'frog') {
-    playTone(60, 0.4);
-    setTimeout(() => playTone(FROG_INTERVALS[frogRoundIdx].target, 0.75), 450);
+    const r = FROG_INTERVALS[frogRoundIdx];
+    if (frogPhase === 'anchor') {
+      playTone(r.root, 0.75);
+    } else {
+      playTone(r.target, 0.8);
+    }
   }
 }
 
@@ -2374,6 +2600,10 @@ function renderCoachFrame() {
 
   if (coachGame === 'ladder') {
     const targetMidi = ladderRoot + LADDER_OFFSETS[ladderStepIdx];
+    const minM = ladderRoot - 2, maxM = ladderRoot + 9;
+    const padTop = 36, padBottom = 38;
+    const mapY = drawNoteScaleAxis(cctx, w, h, padTop, padBottom, minM, maxM, targetMidi);
+
     const { midi } = getLiveMicReading(targetMidi);
     const hit = midi !== null && Math.abs(signedPitchError(midi, targetMidi)) <= 1.2;
 
@@ -2390,88 +2620,138 @@ function renderCoachFrame() {
     }
 
     const steps = 9;
-    const stepW = (w - 60) / steps;
+    const leftMargin = 66;
+    const stepW = (w - leftMargin - 18) / steps;
+    let curStepCenterX = leftMargin + stepW / 2;
+
     for (let i = 0; i < steps; i++) {
       const m = ladderRoot + LADDER_OFFSETS[i];
-      const x = 30 + i * stepW;
-      const y = h - 55 - (LADDER_OFFSETS[i] / 7) * 145;
+      const x = leftMargin + i * stepW;
+      const y = mapY(m);
       const isCur = i === ladderStepIdx;
       const isDone = i < ladderStepIdx;
+      if (isCur) curStepCenterX = x + stepW / 2;
 
       cctx.fillStyle = isCur ? (hit ? '#10b981' : '#38bdf8') : isDone ? 'rgba(16,185,129,0.45)' : 'rgba(255,255,255,0.12)';
-      roundRect(cctx, x + 4, y - 14, stepW - 8, 28, 8);
+      roundRect(cctx, x + 3, y - 13, stepW - 6, 26, 8);
       cctx.fill();
 
       cctx.fillStyle = '#ffffff';
       cctx.font = 'bold 11px system-ui, sans-serif';
       cctx.textAlign = 'center';
-      cctx.fillText(isDone ? '★' : midiToName(m), x + stepW / 2, y + 4);
+      cctx.fillText(isDone ? '★' : midiToName(m, false), x + stepW / 2, y + 4);
 
       if (isCur) {
-        // Fill progress ring/bar
         cctx.fillStyle = '#facc15';
-        roundRect(cctx, x + 6, y + 18, ((stepW - 12) * ladderHoldTicks) / 28, 5, 3);
+        roundRect(cctx, x + 5, y + 16, ((stepW - 10) * ladderHoldTicks) / 28, 5, 3);
         cctx.fill();
-        cctx.fillStyle = '#facc15';
-        cctx.fillText(LADDER_SYLLABLES[i], x + stepW / 2, y - 22);
+        cctx.fillText(`${LADDER_SYLLABLES[i]} (${midiToName(m)})`, x + stepW / 2, y - 20);
       }
     }
     cctx.textAlign = 'left';
+
+    // Always-visible live pitch ball right on the active step column!
+    drawAlwaysVisiblePitchBall(cctx, curStepCenterX, mapY, h, padBottom, midi, targetMidi, minM, maxM);
+
     cctx.fillStyle = '#cbd5e1';
     cctx.font = 'bold 12px system-ui, sans-serif';
-    cctx.fillText(`Tu nota: ${midi ? midiToName(midi) : '--'} · Meta: ${midiToName(targetMidi)}`, 16, 24);
+    cctx.fillText(`🎹 Escalera · Meta actual: ${midiToName(targetMidi)} (${LADDER_SYLLABLES[ladderStepIdx]})`, 64, 22);
   } else if (coachGame === 'frog') {
     const round = FROG_INTERVALS[frogRoundIdx];
-    const targetMidi = round.target;
-    const { midi } = getLiveMicReading(targetMidi);
-    const hit = midi !== null && Math.abs(signedPitchError(midi, targetMidi)) <= 1.2;
+    const activeTarget = frogPhase === 'anchor' ? round.root : round.target;
+    const minM = 58, maxM = 74;
+    const padTop = 36, padBottom = 38;
+    const mapY = drawNoteScaleAxis(cctx, w, h, padTop, padBottom, minM, maxM, activeTarget);
+
+    const { midi } = getLiveMicReading(activeTarget);
+    const hit = midi !== null && Math.abs(signedPitchError(midi, activeTarget)) <= 1.25;
 
     if (coachRunning && hit) {
-      frogHoldTicks++;
-      if (frogHoldTicks >= 32) {
-        frogHoldTicks = 0;
-        frogRoundIdx = (frogRoundIdx + 1) % FROG_INTERVALS.length;
-        playCoachReferenceNote();
+      if (frogPhase === 'anchor') {
+        frogAnchorTicks++;
+        if (frogAnchorTicks >= 26) {
+          frogPhase = 'jump';
+          frogJumpTicks = 0;
+          playCoachReferenceNote();
+        }
+      } else {
+        frogJumpTicks++;
+        if (frogJumpTicks >= 30) {
+          frogRoundIdx = (frogRoundIdx + 1) % FROG_INTERVALS.length;
+          frogPhase = 'anchor';
+          frogAnchorTicks = 0;
+          frogJumpTicks = 0;
+          playCoachReferenceNote();
+        }
       }
     }
 
-    const mapY = (m) => h - 42 - ((m - 58) / 16) * (h - 86);
-    const targetY = mapY(targetMidi);
+    const rootY = mapY(round.root);
+    const targetY = mapY(round.target);
+    const leftX = Math.max(120, w * 0.28);
+    const midX = w * 0.50;
+    const rightX = w * 0.76;
 
-    // Pond water lines
-    cctx.strokeStyle = 'rgba(56,189,248,0.12)';
-    for (let i = 1; i <= 4; i++) {
-      cctx.beginPath(); cctx.moveTo(0, (h / 5) * i); cctx.lineTo(w, (h / 5) * i); cctx.stroke();
-    }
+    // Step 1 path: horizontal line on Do4 showing frog walking along the note
+    cctx.save();
+    cctx.strokeStyle = frogPhase === 'anchor' ? '#38bdf8' : '#10b981';
+    cctx.lineWidth = 5;
+    cctx.beginPath();
+    cctx.moveTo(leftX, rootY);
+    cctx.lineTo(midX, rootY);
+    cctx.stroke();
 
-    // Root lily pad (left) + Target glowing lily pad (right)
-    cctx.fillStyle = 'rgba(52,211,153,0.3)';
-    cctx.beginPath(); cctx.ellipse(w * 0.25, mapY(60), 42, 16, 0, 0, Math.PI * 2); cctx.fill();
-    cctx.fillStyle = hit ? '#10b981' : '#38bdf8';
-    cctx.beginPath(); cctx.ellipse(w * 0.72, targetY, 48, 18, 0, 0, Math.PI * 2); cctx.fill();
+    // Step 2 path: glowing dashed jump arc from anchor to target note
+    cctx.strokeStyle = frogPhase === 'jump' ? '#facc15' : 'rgba(255,255,255,0.22)';
+    cctx.lineWidth = 3;
+    cctx.setLineDash([6, 6]);
+    cctx.beginPath();
+    cctx.moveTo(midX, rootY);
+    cctx.quadraticCurveTo((midX + rightX) / 2, Math.min(rootY, targetY) - 42, rightX, targetY);
+    cctx.stroke();
+    cctx.setLineDash([]);
+    cctx.restore();
 
-    // Frog follows live voice pitch vertically
-    let desiredY = mapY(60);
+    // Lily pads
+    cctx.fillStyle = frogPhase === 'anchor' ? (hit ? '#10b981' : '#38bdf8') : 'rgba(16,185,129,0.45)';
+    cctx.beginPath(); cctx.ellipse(leftX, rootY, 44, 15, 0, 0, Math.PI * 2); cctx.fill();
+
+    cctx.fillStyle = frogPhase === 'jump' ? (hit ? '#10b981' : '#facc15') : 'rgba(255,255,255,0.16)';
+    cctx.beginPath(); cctx.ellipse(rightX, targetY, 48, 16, 0, 0, Math.PI * 2); cctx.fill();
+
+    // Frog position: glides horizontally along root during Step 1, then follows voice pitch during Step 2
+    const frogX = frogPhase === 'anchor'
+      ? leftX + (frogAnchorTicks / 26) * (midX - leftX)
+      : midX + (frogJumpTicks / 30) * (rightX - midX);
+    let desiredFrogY = frogPhase === 'anchor' ? rootY : targetY;
     if (midi !== null) {
       let disp = midi;
-      while (disp < 58) disp += 12;
-      while (disp > 74) disp -= 12;
-      desiredY = mapY(disp);
+      while (disp < minM) disp += 12;
+      while (disp > maxM) disp -= 12;
+      desiredFrogY = mapY(disp);
     }
-    frogY += (desiredY - frogY) * 0.2;
+    frogY += (desiredFrogY - frogY) * 0.22;
 
-    cctx.font = '32px system-ui, sans-serif';
+    cctx.font = '30px system-ui, sans-serif';
     cctx.textAlign = 'center';
-    cctx.fillText('🐸', hit ? w * 0.72 : w * 0.48, frogY + 8);
+    cctx.fillText('🐸', frogX, frogY + 8);
 
     cctx.fillStyle = '#ffffff';
-    cctx.font = 'bold 12px system-ui, sans-serif';
-    cctx.fillText('Base C4', w * 0.25, mapY(60) + 32);
-    cctx.fillText(`Meta ${midiToName(targetMidi)} (${Math.round((frogHoldTicks / 32) * 100)}%)`, w * 0.72, targetY + 34);
-
+    cctx.font = 'bold 11px system-ui, sans-serif';
+    cctx.fillText(`Paso 1: ${midiToName(round.root)} (${Math.round((frogAnchorTicks / 26) * 100)}%)`, leftX, rootY + 30);
+    cctx.fillText(`Paso 2: ${midiToName(round.target)} (${Math.round((frogJumpTicks / 30) * 100)}%)`, rightX, targetY + 30);
     cctx.textAlign = 'left';
+
+    // Always-visible pitch ball right alongside the frog!
+    drawAlwaysVisiblePitchBall(cctx, frogX, mapY, h, padBottom, midi, activeTarget, minM, maxM);
+
+    const stepMsg = frogPhase === 'anchor'
+      ? `🐸 Paso 1/2: Sostén ${midiToName(round.root)} para caminar por la línea`
+      : `🐸 Paso 2/2: ¡Ahora salta con tu voz hasta ${midiToName(round.target)}!`;
     cctx.fillStyle = '#facc15';
-    cctx.fillText(`Reto: ${round.name}`, 16, 24);
+    cctx.font = 'bold 12px system-ui, sans-serif';
+    cctx.fillText(stepMsg, 64, 22);
+    if (coachRunning) document.getElementById('coach-instruction').textContent = stepMsg;
   }
 }
 
