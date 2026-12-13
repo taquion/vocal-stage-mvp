@@ -52,13 +52,9 @@
 
       <!-- Primary Mode Switcher (jump freely without losing mic!) -->
       <nav class="flex items-center gap-1 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-x-auto max-w-full">
-        <button id="nav-warming" onclick="setTab('warming')"
+        <button id="nav-lumi" onclick="setTab('lumi')"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-          🔥 Warming
-        </button>
-        <button id="nav-coach" onclick="setTab('coach')"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-          🎓 Vocal Coach
+          ✨ Aventura Lumi
         </button>
         <button id="nav-play" onclick="setTab('play')"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]">
@@ -359,156 +355,148 @@
       <audio id="pack-vocals-el" preload="auto"></audio>
     </section>
 
-    <!-- ===================== TAB 4: WARMING (CALENTAMIENTO DE VOZ) ===================== -->
-    <section id="tab-warming" class="hidden space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+    <!-- ===================== TAB 4: AVENTURA LUMI (UNIFIED WARMING + VOCAL COACH) ===================== -->
+    <section id="tab-lumi" class="hidden space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <!-- Story Header + Act Switcher -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold">🔥 Calentamiento de Voz (Seguro y divertido para niños y familia)</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              2 minutos de calentamiento antes de cantar relajan la garganta, mejoran el aire y hacen más fácil afinar.
-            </p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="toggleMic()"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">
-              🎙️ <span class="mic-sync-label">Activar Mic</span>
-            </button>
-            <button onclick="setTab('coach')"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">
-              🎓 Ir a Coach
-            </button>
-            <button onclick="setTab('play')"
-              class="px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
-              style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: #ffffff;">
-              🎤 Saltar a Cantar →
-            </button>
-          </div>
-        </div>
-
-        <!-- 3 Warmup Exercise Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button id="warm-card-rocket" onclick="selectWarmup('rocket')"
-            class="text-left p-3 rounded-xl border border-[var(--primary)] bg-[var(--background)] transition-all cursor-pointer">
-            <div class="text-xs font-bold" style="color: #38bdf8;">1. 🚀 Cohete de Respiración ("Sssss")</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1">Inhala por la panza y suelta el aire parejito para despegar el cohete.</div>
-          </button>
-          <button id="warm-card-coaster" onclick="selectWarmup('coaster')"
-            class="text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer">
-            <div class="text-xs font-bold" style="color: #f472b6;">2. 🎢 Montaña Rusa Lip Trills ("Brrrrr")</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1">Vibra los labios subiendo y bajando suavemente (cero tensión en garganta).</div>
-          </button>
-          <button id="warm-card-rainbow" onclick="selectWarmup('rainbow')"
-            class="text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer">
-            <div class="text-xs font-bold" style="color: #facc15;">3. 🌈 Arcoíris Humming ("Mmmmm")</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1">Boca cerrada haciendo sirena suave para despertar resonancia y pintar el arcoíris.</div>
-          </button>
-        </div>
-
-        <!-- Warmup Stage Canvas -->
-        <div class="rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow" style="background: #080914;">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b text-xs" style="border-color: rgba(255,255,255,0.09);">
-            <div id="warm-instruction" class="font-bold" style="color: #ffffff;">Elige un ejercicio y presiona "▶ Empezar"</div>
-            <div class="flex items-center gap-3">
-              <span id="warm-score-label" class="font-mono font-bold" style="color: #34d399;">Progreso: 0%</span>
-              <button id="btn-warm-start" onclick="toggleWarmupRun()"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
-                style="background: linear-gradient(135deg, #f97316, #ec4899); color: #ffffff;">
-                ▶ Empezar Ejercicio
-              </button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm sm:text-base font-bold">✨ Lumi: El Viaje de la Voz</h2>
+              <span id="lumi-base-badge" class="text-xs px-2.5 py-0.5 rounded-full font-mono bg-[var(--background)] border border-[var(--border)]" style="color: #38bdf8;">
+                Voz base: Do4 (auto-calibrable)
+              </span>
             </div>
-          </div>
-          <canvas id="warming-canvas" class="w-full block" style="height: 270px;"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== TAB 5: VOCAL COACH (ENTRENAMIENTO INTERACTIVO) ===================== -->
-    <section id="tab-coach" class="hidden space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-bold">🎓 Vocal Coach Interactivo (Afinación, Oído y Dicción)</h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              Rango vocal cómodo y seguro (Do4–Re5) · Practica escalas, saltos de notas y trabalenguas antes de tu canción.
+              Vuela con tu voz, recolecta estrellas y recarga el brillo de Lumi antes del concierto · <strong>Sin Game Over</strong>
             </p>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="toggleMic()"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">
-              🎙️ <span class="mic-sync-label">Activar Mic</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="act-pill-1" onclick="jumpLumiAct(1)"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              1. Despertar
             </button>
-            <button onclick="setTab('warming')"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">
-              🔥 Warming
+            <button id="act-pill-2" onclick="jumpLumiAct(2)"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              2. Vuelo Flappy
+            </button>
+            <button id="act-pill-3" onclick="jumpLumiAct(3)"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              3. Portal Concierto
             </button>
             <button onclick="setTab('play')"
-              class="px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
               style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: #ffffff;">
               🎤 Ir a Cantar →
             </button>
           </div>
         </div>
 
-        <!-- 3 Coach Game Modes -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button id="coach-card-ladder" onclick="selectCoachGame('ladder')"
-            class="text-left p-3 rounded-xl border border-[var(--primary)] bg-[var(--background)] transition-all cursor-pointer">
-            <div class="text-xs font-bold" style="color: #38bdf8;">1. 🎹 Escalera de 5 Notas (Ma-Me-Mi-Mo-Mu)</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1">Sube y baja Do-Re-Mi-Fa-Sol encendiendo cada escalón con tu afinación.</div>
-          </button>
-          <button id="coach-card-frog" onclick="selectCoachGame('frog')"
-            class="text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer">
-            <div class="text-xs font-bold" style="color: #34d399;">2. 🐸 Salta la Rana (Oído e Intervalos)</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1">Escucha el salto musical y lleva a la ranita a la hoja iluminada con tu voz.</div>
-          </button>
-          <button id="coach-card-diction" onclick="selectCoachGame('diction')"
-            class="text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer">
-            <div class="text-xs font-bold" style="color: #f472b6;">3. 🗣️ Reto de Dicción (Trabalenguas)</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1">Pronuncia trabalenguas divertidos en vivo con transcripción rápida de palabras.</div>
-          </button>
+        <!-- Adventure HUD & Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
+          <div class="flex items-center gap-4">
+            <div><span class="text-[var(--muted-foreground)]">Estrellas:</span> <strong id="lumi-stars" class="font-mono text-sm" style="color: #facc15;">⭐ 0</strong></div>
+            <div><span class="text-[var(--muted-foreground)]">Score:</span> <strong id="lumi-score" class="font-mono text-sm" style="color: #ffffff;">0000</strong></div>
+            <div><span class="text-[var(--muted-foreground)]">Racha:</span> <strong id="lumi-combo" class="font-mono text-sm" style="color: #34d399;">x1</strong></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="replayLumiSyllable()"
+              class="px-2.5 py-1.5 rounded-lg font-semibold border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer"
+              title="Escucha la sílaba cantada con voz humana">
+              🔊 Oír Sílaba
+            </button>
+            <label class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)] px-2 py-1 rounded-lg border border-[var(--border)] cursor-pointer">
+              <input id="lumi-demo-voice" type="checkbox" onchange="document.getElementById('demo-voice').checked=this.checked" class="accent-[var(--primary)]" />
+              Simular voz
+            </label>
+            <button id="btn-lumi-start" onclick="toggleLumiAdventure()"
+              class="px-4 py-1.5 rounded-lg font-bold cursor-pointer"
+              style="background: linear-gradient(135deg, #f59e0b, #ec4899); color: #ffffff;">
+              ▶ Empezar Viaje
+            </button>
+          </div>
         </div>
 
-        <!-- Pitch Games Canvas (Escalera + Rana) -->
-        <div id="coach-canvas-wrap" class="rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow" style="background: #080914;">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b text-xs" style="border-color: rgba(255,255,255,0.09);">
-            <div id="coach-instruction" class="font-bold" style="color: #ffffff;">Presiona "▶ Empezar Reto" para escuchar la nota guía y cantar</div>
-            <div class="flex items-center gap-2">
-              <button onclick="playCoachReferenceNote()"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer"
-                style="border-color: rgba(255,255,255,0.2); color: #cbd5e1;">
-                🔊 Oír Nota Guía
-              </button>
-              <button id="btn-coach-start" onclick="toggleCoachRun()"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
-                style="background: linear-gradient(135deg, #06b6d4, #10b981); color: #060913;">
-                ▶ Empezar Reto
-              </button>
+        <!-- Main Adventure Stage Canvas -->
+        <div class="relative rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow" style="background: #070a18;">
+          <!-- Story Narration Banner -->
+          <div class="flex items-center justify-between gap-2 px-4 py-2 border-b text-xs" style="border-color: rgba(255,255,255,0.09); background: rgba(7,10,24,0.9);">
+            <div id="lumi-story-text" class="font-bold" style="color: #fde68a;">
+              ✨ Presiona "▶ Empezar Viaje" para despertar a Lumi con tu voz
+            </div>
+            <button id="btn-lumi-skip-calib" onclick="skipLumiCalibration()"
+              class="hidden px-2 py-0.5 rounded border text-xs cursor-pointer"
+              style="border-color: rgba(255,255,255,0.2); color: #94a3b8;">
+              Usar Do4 →
+            </button>
+          </div>
+
+          <canvas id="lumi-canvas" class="w-full block" style="height: 350px;"></canvas>
+
+          <!-- Concert Unlocked Medal Overlay -->
+          <div id="lumi-finish-overlay" class="hidden absolute inset-0 flex items-center justify-center p-4"
+               style="background: rgba(7,10,24,0.92); backdrop-filter: blur(8px);">
+            <div class="max-w-md w-full rounded-2xl p-5 text-center space-y-3 border"
+                 style="background: #131830; border-color: rgba(250,204,21,0.45);">
+              <div class="text-4xl" id="lumi-medal-icon">🌟</div>
+              <div class="text-xs uppercase tracking-widest font-bold" style="color: #38bdf8;">¡Voz Lista para el Concierto!</div>
+              <div id="lumi-medal-title" class="text-lg font-black" style="color: #ffffff;">Estrella de Oro</div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-xl p-2" style="background: rgba(255,255,255,0.06);">
+                  <div class="text-xs" style="color: #facc15;">Estrellas</div>
+                  <div id="lumi-end-stars" class="text-lg font-black font-mono" style="color: #ffffff;">0</div>
+                </div>
+                <div class="rounded-xl p-2" style="background: rgba(255,255,255,0.06);">
+                  <div class="text-xs" style="color: #38bdf8;">Score</div>
+                  <div id="lumi-end-score" class="text-lg font-black font-mono" style="color: #ffffff;">0</div>
+                </div>
+                <div class="rounded-xl p-2" style="background: rgba(255,255,255,0.06);">
+                  <div class="text-xs" style="color: #34d399;">Tu Voz Base</div>
+                  <div id="lumi-end-base" class="text-lg font-black font-mono" style="color: #ffffff;">Do4</div>
+                </div>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button onclick="restartLumiAdventure()"
+                  class="flex-1 py-2.5 rounded-xl text-xs font-bold border cursor-pointer"
+                  style="border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #ffffff;">
+                  ↻ Volver a Volar
+                </button>
+                <button onclick="setTab('play')"
+                  class="flex-1 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
+                  style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: #ffffff;">
+                  🎤 ¡Ir al Concierto!
+                </button>
+              </div>
             </div>
           </div>
-          <canvas id="coach-canvas" class="w-full block" style="height: 270px;"></canvas>
         </div>
 
-        <!-- Diction / Tongue Twisters Panel -->
-        <div id="coach-diction-wrap" class="hidden rounded-2xl p-5 border border-[var(--border)] space-y-4 text-center" style="background: #0c1022;">
+        <!-- Act 3B: Palabra Mágica (Sequential Tongue Twister to open the concert curtain) -->
+        <div id="lumi-diction-panel" class="hidden rounded-2xl p-4 border border-[var(--border)] space-y-3 text-center" style="background: #0c1022;">
           <div class="flex items-center justify-between text-xs">
-            <span class="px-2.5 py-1 rounded-full font-bold" style="background: rgba(236,72,153,0.2); color: #f472b6;">Reto de Dicción en Vivo</span>
+            <span class="px-2.5 py-1 rounded-full font-bold" style="background: rgba(236,72,153,0.2); color: #f472b6;">✨ Palabra Mágica del Portal (Dicción Secuencial)</span>
             <span id="diction-score" class="font-mono font-bold" style="color: #34d399;">Claridad: 0%</span>
           </div>
-          <div id="diction-words" class="text-xl sm:text-2xl font-extrabold leading-relaxed tracking-tight" style="color: #ffffff;"></div>
+          <div id="diction-words" class="text-lg sm:text-xl font-extrabold leading-relaxed tracking-tight" style="color: #ffffff;"></div>
           <div class="text-xs" style="color: #94a3b8;">
-            Escuchado en vivo: <strong id="diction-heard" style="color: #38bdf8;">Presiona "Iniciar Mic de Palabras" y léelo claro y con ritmo</strong>
+            Escuchado: <strong id="diction-heard" style="color: #38bdf8;">Di la frase mágica en orden para abrir el telón del concierto</strong>
           </div>
-          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <div class="flex flex-wrap items-center justify-center gap-2">
             <button id="btn-diction-start" onclick="toggleDictionAsr()"
               class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
               style="background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #ffffff;">
-              🎙️ Iniciar Mic de Palabras
+              🎙️ Decir Palabra Mágica
             </button>
             <button onclick="nextTwister()"
-              class="px-4 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
+              class="px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
               style="border-color: rgba(255,255,255,0.2); color: #e2e8f0;">
-              Siguiente Trabalenguas →
+              Otra frase
+            </button>
+            <button onclick="finishLumiAdventure()"
+              class="px-3 py-2 rounded-xl text-xs font-bold cursor-pointer"
+              style="background: rgba(16,185,129,0.25); color: #34d399;">
+              Abrir Concierto →
             </button>
           </div>
         </div>
@@ -550,9 +538,9 @@ function toggleNotation() {
   notationMode = notationMode === 'solfeo' ? 'anglo' : 'solfeo';
   const btn = document.getElementById('btn-notation-toggle');
   if (btn) btn.textContent = notationMode === 'solfeo' ? '🎵 Notas: Do-Re-Mi' : '🎵 Notas: C-D-E';
+  if (typeof updateLumiBaseBadge === 'function') updateLumiBaseBadge();
   if (typeof renderHighway === 'function') renderHighway(getBeat());
-  if (typeof renderWarmupFrame === 'function') renderWarmupFrame(0);
-  if (typeof renderCoachFrame === 'function') renderCoachFrame();
+  if (typeof renderLumiFrame === 'function') renderLumiFrame(0);
 }
 
 // Helper to build clean phrase/note timeline from compact notation
@@ -970,10 +958,9 @@ window.addEventListener('themechange', () => renderHighway(getBeat()));
 // ===================== UI TABS & CATALOG =====================
 function setTab(name) {
   if (name !== 'play' && isPlaying) stopSong();
-  if (name !== 'warming' && typeof stopWarmup === 'function') stopWarmup();
-  if (name !== 'coach' && typeof stopCoach === 'function') stopCoach();
+  if (name !== 'lumi' && typeof stopLumiAdventure === 'function') stopLumiAdventure();
 
-  ['warming', 'coach', 'play', 'catalog', 'custom'].forEach(t => {
+  ['lumi', 'play', 'catalog', 'custom'].forEach(t => {
     const sec = document.getElementById('tab-' + t);
     if (sec) sec.classList.toggle('hidden', t !== name);
     const btn = document.getElementById('nav-' + t);
@@ -986,12 +973,9 @@ function setTab(name) {
   if (name === 'play') {
     resizeCanvas();
     renderHighway(getBeat());
-  } else if (name === 'warming' && typeof resizeWarmupCanvas === 'function') {
-    resizeWarmupCanvas();
-    renderWarmupFrame(0);
-  } else if (name === 'coach' && typeof resizeCoachCanvas === 'function') {
-    resizeCoachCanvas();
-    renderCoachFrame();
+  } else if (name === 'lumi' && typeof resizeLumiCanvas === 'function') {
+    resizeLumiCanvas();
+    renderLumiFrame(0);
   }
 }
 
@@ -1248,13 +1232,10 @@ function globalMicLoop() {
   lastGlobalMidi = raw === null ? null : (lastGlobalMidi === null ? raw : lastGlobalMidi * 0.65 + raw * 0.35);
   updateGlobalMicBar(rms, lastGlobalMidi);
 
-  // If user is on Warming or Coach tab (even before pressing Empezar), keep the pitch ball alive!
-  const warmSec = document.getElementById('tab-warming');
-  const coachSec = document.getElementById('tab-coach');
-  if (warmSec && !warmSec.classList.contains('hidden') && !warmRunning && typeof renderWarmupFrame === 'function') {
-    renderWarmupFrame(0);
-  } else if (coachSec && !coachSec.classList.contains('hidden') && !coachRunning && typeof renderCoachFrame === 'function') {
-    renderCoachFrame();
+  // If user is on Aventura Lumi (even before pressing Empezar), keep Lumi alive with live mic!
+  const lumiSec = document.getElementById('tab-lumi');
+  if (lumiSec && !lumiSec.classList.contains('hidden') && !lumiRunning && typeof renderLumiFrame === 'function') {
+    renderLumiFrame(0);
   }
   globalMicRaf = requestAnimationFrame(globalMicLoop);
 }
@@ -2123,373 +2104,124 @@ function stopStageAsr() {
   if (stageAsr) { try { stageAsr.stop(); } catch (_) {} stageAsr = null; }
 }
 
-// ===================== WARMING ENGINE (CALENTAMIENTO INFANTIL) =====================
-const warmCanvas = document.getElementById('warming-canvas');
-const wctx = warmCanvas.getContext('2d');
-let warmMode = 'rocket';
-let warmRunning = false;
-let warmStartMs = 0;
-let warmRaf = null;
-let warmProgress = 0;
-let warmGuideOsc = null;
-let warmGuideGain = null;
-let warmRainbowTrail = [];
+// ===================== HUMAN VOCAL FORMANT SYNTHESIZER =====================
+// Synthesizes warm, human-like sung Spanish vowels (Maaa/Meee/Miii/Mooo/Muuu/Mmmm)
+// using a 3-formant vocal tract filter bank + natural vibrato instead of cold beeps!
+const VOWEL_FORMANTS = {
+  a: [[730, 8], [1090, 10], [2440, 14]],  // Maaa
+  e: [[530, 8], [1840, 11], [2480, 14]],  // Meee
+  i: [[270, 9], [2290, 12], [3010, 15]],  // Miii
+  o: [[570, 8], [840,  10], [2410, 14]],  // Mooo
+  u: [[300, 9], [870,  10], [2240, 14]],  // Muuu
+  m: [[280, 7], [1100, 9],  [2200, 12]]   // Mmmm (humming)
+};
 
-function resizeWarmupCanvas() {
-  const rect = warmCanvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  warmCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
-  warmCanvas.height = Math.floor(270 * dpr);
-  wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-
-function selectWarmup(mode) {
-  warmMode = mode;
-  stopWarmup();
-  ['rocket', 'coaster', 'rainbow'].forEach(k => {
-    const el = document.getElementById('warm-card-' + k);
-    el.className = k === mode
-      ? 'text-left p-3 rounded-xl border border-[var(--primary)] bg-[var(--background)] transition-all cursor-pointer'
-      : 'text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer';
-  });
-  const titles = {
-    rocket: '🚀 Cohete: Inhala 4s → Sostén 2s → Suelta "Sssssss" parejito 6s',
-    coaster: '🎢 Montaña Rusa: Haz "Brrrrr" con los labios siguiendo la curva suave',
-    rainbow: '🌈 Arcoíris: Boca cerrada haciendo "Mmmmm" pintando el arco de colores'
-  };
-  document.getElementById('warm-instruction').textContent = titles[mode];
-  warmProgress = 0;
-  warmRainbowTrail = [];
-  document.getElementById('warm-score-label').textContent = 'Progreso: 0%';
-  resizeWarmupCanvas();
-  renderWarmupFrame(0);
-}
-
-function toggleWarmupRun() {
-  if (warmRunning) stopWarmup();
-  else startWarmup();
-}
-
-function startWarmup() {
+function singHumanSyllable(midi, vowel = 'a', dur = 1.05) {
   ensureAudio();
-  warmRunning = true;
-  warmStartMs = performance.now();
-  warmProgress = 0;
-  warmRainbowTrail = [];
-  document.getElementById('btn-warm-start').textContent = '■ Detener';
+  const now = audioCtx.currentTime;
+  const freq = midiToFreq(midi);
+  const formants = VOWEL_FORMANTS[vowel] || VOWEL_FORMANTS.a;
 
-  // Gentle guide tone for coaster / rainbow
-  if (warmMode !== 'rocket') {
-    warmGuideOsc = audioCtx.createOscillator();
-    warmGuideGain = audioCtx.createGain();
-    warmGuideOsc.type = 'sine';
-    warmGuideOsc.frequency.value = midiToFreq(60);
-    warmGuideGain.gain.value = 0.06;
-    warmGuideOsc.connect(warmGuideGain).connect(audioCtx.destination);
-    warmGuideOsc.start();
-  }
-  warmTick();
+  // Glottal source (warm sawtooth + subtle sub-octave body)
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(freq, now);
+
+  // Subtle natural human vibrato (5.2 Hz, ~±0.16 semitones)
+  const vib = audioCtx.createOscillator();
+  const vibGain = audioCtx.createGain();
+  vib.frequency.value = 5.2;
+  vibGain.gain.value = freq * 0.009;
+  vib.connect(vibGain).connect(osc.frequency);
+
+  // Envelope with gentle human attack (soft "M-" onset into vowel)
+  const env = audioCtx.createGain();
+  env.gain.setValueAtTime(0.001, now);
+  env.gain.linearRampToValueAtTime(0.24, now + 0.11);
+  env.gain.setValueAtTime(0.21, now + Math.max(0.15, dur - 0.18));
+  env.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+  // Parallel 3-formant vocal tract filters
+  const master = audioCtx.createGain();
+  master.gain.value = 0.85;
+  master.connect(env).connect(audioCtx.destination);
+
+  formants.forEach(([fHz, q], idx) => {
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(fHz, now);
+    bp.Q.value = q;
+    const fg = audioCtx.createGain();
+    fg.gain.value = idx === 0 ? 1.0 : idx === 1 ? 0.65 : 0.30;
+    osc.connect(bp).connect(fg).connect(master);
+  });
+
+  // Soft warm fundamental reinforcement
+  const warmSub = audioCtx.createOscillator();
+  const warmSubG = audioCtx.createGain();
+  warmSub.type = 'sine';
+  warmSub.frequency.setValueAtTime(freq, now);
+  warmSubG.gain.value = 0.18;
+  warmSub.connect(warmSubG).connect(master);
+
+  osc.start(now);
+  warmSub.start(now);
+  vib.start(now);
+  osc.stop(now + dur + 0.05);
+  warmSub.stop(now + dur + 0.05);
+  vib.stop(now + dur + 0.05);
 }
 
-function stopWarmup() {
-  warmRunning = false;
-  if (warmRaf) cancelAnimationFrame(warmRaf);
-  if (warmGuideOsc) { try { warmGuideOsc.stop(); } catch (_) {} warmGuideOsc = null; }
-  const btn = document.getElementById('btn-warm-start');
-  if (btn) btn.textContent = '▶ Empezar Ejercicio';
+function playStarChime(midi) {
+  ensureAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(midiToFreq(midi + 12), now);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.12, now + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+  osc.connect(g).connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.24);
 }
 
-function getLiveMicReading(demoTargetMidi) {
-  let midi = null;
-  let rms = 0;
-  if (micActive && analyser && micBuf) {
-    analyser.getFloatTimeDomainData(micBuf);
-    for (let i = 0; i < micBuf.length; i++) rms += micBuf[i] * micBuf[i];
-    rms = Math.sqrt(rms / micBuf.length);
-    updateVocalSafety(rms);
-    const hz = detectPitchHz(micBuf, audioCtx.sampleRate);
-    if (hz > 0) midi = freqToMidi(hz);
-    updateGlobalMicBar(rms, midi);
-  } else if (document.getElementById('demo-voice').checked && demoTargetMidi != null) {
-    rms = 0.14;
-    midi = demoTargetMidi + Math.sin(performance.now() * 0.008) * 0.2;
-  }
-  return { midi, rms };
-}
+// ===================== AVENTURA LUMI (3-ACT UNIFIED VOCAL GAME) =====================
+const lumiCanvas = document.getElementById('lumi-canvas');
+const lctx = lumiCanvas.getContext('2d');
 
-// Shared visual helper: draws Do-Re-Mi-Fa-Sol-La-Si horizontal guide lines on left margin
-function drawNoteScaleAxis(c, w, h, padTop, padBottom, minM, maxM, highlightMidi = null) {
-  const naturalOffsets = new Set([0, 2, 4, 5, 7, 9, 11]); // Do Re Mi Fa Sol La Si
-  const mapY = (m) => h - padBottom - ((m - minM) / Math.max(1, maxM - minM)) * (h - padTop - padBottom);
+let lumiRunning = false;
+let lumiRaf = null;
+let lumiAct = 1; // 1 = Despertar (Calib + Aire), 2 = Vuelo Flappy, 3 = Portal (Luciérnagas + Dicción)
+let lumiSubPhase = 'calibrate'; // 'calibrate' | 'air' | 'flight' | 'fireflies' | 'diction'
+let lumiBaseMidi = 60; // Auto-calibrated to player's natural voice (default Do4)
+let lumiCalibSamples = [];
+let lumiAirCharge = 0;
+let lumiStars = 0;
+let lumiScore = 0;
+let lumiCombo = 1;
+let lumiStreak = 0;
+let lumiBirdY = 260;
+let lumiTrail = [];
+let lumiSparkles = [];
+let lumiFlightStartMs = 0;
+let lumiFlightCourse = [];
+let lumiLastSyllable = { offset: 0, vowel: 'a', label: 'Maaa' };
 
-  c.save();
-  for (let m = Math.ceil(minM); m <= Math.floor(maxM); m++) {
-    const isNat = naturalOffsets.has(((m % 12) + 12) % 12);
-    const isTarget = highlightMidi !== null && Math.round(highlightMidi) === m;
-    if (!isNat && !isTarget) continue;
-    const y = mapY(m);
-    c.strokeStyle = isTarget ? 'rgba(56,189,248,0.42)' : 'rgba(255,255,255,0.08)';
-    c.lineWidth = isTarget ? 1.8 : 1;
-    c.beginPath();
-    c.moveTo(56, y);
-    c.lineTo(w - 14, y);
-    c.stroke();
-
-    c.fillStyle = isTarget ? '#38bdf8' : '#94a3b8';
-    c.font = isTarget ? 'bold 11px system-ui, sans-serif' : '11px system-ui, sans-serif';
-    c.textAlign = 'right';
-    c.fillText(midiToName(m), 50, y + 4);
-  }
-  c.textAlign = 'left';
-  c.restore();
-  return mapY;
-}
-
-// Shared visual helper: ALWAYS draws the user's pitch ball (parked at bottom when silent!)
-function drawAlwaysVisiblePitchBall(c, x, mapY, h, padBottom, midi, targetMidi, minM, maxM) {
-  c.save();
-  if (midi === null) {
-    // Parked smoothly at bottom so user always sees where the ball lives
-    const parkY = h - Math.max(18, padBottom * 0.45);
-    c.fillStyle = 'rgba(148,163,184,0.35)';
-    c.beginPath();
-    c.arc(x, parkY, 9, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = 'rgba(255,255,255,0.45)';
-    c.lineWidth = 2;
-    c.stroke();
-    c.fillStyle = '#94a3b8';
-    c.font = 'bold 11px system-ui, sans-serif';
-    c.fillText('● Tu voz (en silencio)', x + 14, parkY + 4);
-    c.restore();
-    return { onTarget: false, cue: 'Canta para subir la pelotita' };
-  }
-
-  let disp = midi;
-  while (disp < minM) disp += 12;
-  while (disp > maxM) disp -= 12;
-  const uy = mapY(disp);
-  const err = targetMidi !== null ? signedPitchError(midi, targetMidi) : 0;
-  const onTarget = targetMidi !== null && Math.abs(err) <= 1.3;
-  const cue = targetMidi === null
-    ? `${midiToName(midi)} ${midiCentsHint(midi)}`
-    : onTarget
-      ? `● ¡EN TONO! (${midiToName(midi)})`
-      : err < 0
-        ? `▲ SUBE (${midiToName(midi)})`
-        : `▼ BAJA (${midiToName(midi)})`;
-
-  c.shadowColor = onTarget ? '#10b981' : '#facc15';
-  c.shadowBlur = 16;
-  c.fillStyle = onTarget ? '#10b981' : '#facc15';
-  c.beginPath();
-  c.arc(x, uy, 10, 0, Math.PI * 2);
-  c.fill();
-  c.strokeStyle = '#ffffff';
-  c.lineWidth = 2.5;
-  c.stroke();
-  c.shadowBlur = 0;
-
-  c.fillStyle = onTarget ? '#34d399' : '#facc15';
-  c.font = 'bold 12px system-ui, sans-serif';
-  const labelX = x > (c.canvas.clientWidth || 700) - 180 ? x - 150 : x + 14;
-  c.fillText(cue, labelX, uy + 4);
-  c.restore();
-  return { onTarget, cue };
-}
-
-function warmTick() {
-  if (!warmRunning) return;
-  const elapsed = (performance.now() - warmStartMs) / 1000;
-  renderWarmupFrame(elapsed);
-  warmRaf = requestAnimationFrame(warmTick);
-}
-
-function renderWarmupFrame(elapsed) {
-  const w = warmCanvas.clientWidth || 720;
-  const h = 270;
-  wctx.fillStyle = '#080b18';
-  wctx.fillRect(0, 0, w, h);
-
-  if (warmMode === 'rocket') {
-    const cycle = warmRunning ? (elapsed % 12) : 0; // 0-4 inhale, 4-6 hold, 6-12 exhale "Sssss"
-    const phase = !warmRunning
-      ? 'Activa el mic y presiona ▶ Empezar (verás tu respiración en vivo abajo)'
-      : cycle < 4
-        ? '1/3 INHALA POR LA PANZA (4s) — infla el globo'
-        : cycle < 6
-          ? '2/3 SOSTÉN EL AIRE (2s) — sin tensar hombros'
-          : '3/3 ¡SUELTA "SSSSSSS" PAREJITO! (6s) — sube el cohete';
-    const { rms } = getLiveMicReading(60);
-    const airDetected = rms > 0.012 || document.getElementById('demo-voice').checked;
-    const steadyAir = warmRunning && cycle >= 6 && airDetected;
-    if (steadyAir) warmProgress = Math.min(100, warmProgress + 0.35);
-
-    document.getElementById('warm-instruction').textContent = `🚀 ${phase}`;
-    document.getElementById('warm-score-label').textContent = `Despegue: ${Math.round(warmProgress)}%`;
-
-    // Stars background
-    wctx.fillStyle = 'rgba(255,255,255,0.22)';
-    for (let i = 0; i < 24; i++) {
-      wctx.fillRect((i * 97) % w, (i * 53 + elapsed * 18) % h, 2, 2);
-    }
-
-    // Breathing belly circle on left
-    const radius = !warmRunning ? 40 : cycle < 4 ? 26 + (cycle / 4) * 38 : cycle < 6 ? 64 : 64 - ((cycle - 6) / 6) * 38;
-    wctx.beginPath();
-    wctx.arc(w * 0.24, h * 0.45, radius, 0, Math.PI * 2);
-    wctx.fillStyle = cycle < 4 ? 'rgba(56,189,248,0.25)' : cycle < 6 ? 'rgba(250,204,21,0.25)' : 'rgba(16,185,129,0.28)';
-    wctx.fill();
-    wctx.strokeStyle = cycle < 4 ? '#38bdf8' : cycle < 6 ? '#facc15' : '#34d399';
-    wctx.lineWidth = 3;
-    wctx.stroke();
-
-    wctx.fillStyle = '#ffffff';
-    wctx.font = 'bold 13px system-ui, sans-serif';
-    wctx.textAlign = 'center';
-    wctx.fillText(!warmRunning ? 'LISTO' : cycle < 4 ? 'INHALA' : cycle < 6 ? 'SOSTÉN' : 'SSSSSS', w * 0.24, h * 0.47);
-
-    // Live Air / Sound Meter right in the center so user clearly sees inhale & exhale!
-    const meterX = w * 0.42, meterY = h * 0.30, meterW = Math.max(120, w * 0.22), meterH = 88;
-    wctx.fillStyle = 'rgba(255,255,255,0.05)';
-    roundRect(wctx, meterX, meterY, meterW, meterH, 12);
-    wctx.fill();
-    wctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    wctx.stroke();
-
-    wctx.textAlign = 'left';
-    wctx.fillStyle = '#94a3b8';
-    wctx.font = 'bold 11px system-ui, sans-serif';
-    wctx.fillText('LO QUE ESCUCHA TU MIC:', meterX + 10, meterY + 18);
-
-    // Green target zone bar
-    const barX = meterX + 10, barY = meterY + 32, barW = meterW - 20, barH = 18;
-    wctx.fillStyle = 'rgba(255,255,255,0.08)';
-    roundRect(wctx, barX, barY, barW, barH, 9);
-    wctx.fill();
-    const fillW = Math.min(barW, Math.max(4, rms * 380 * (barW / 100)));
-    wctx.fillStyle = airDetected ? '#10b981' : '#64748b';
-    roundRect(wctx, barX, barY, fillW, barH, 9);
-    wctx.fill();
-
-    wctx.fillStyle = airDetected ? '#34d399' : '#94a3b8';
-    wctx.font = 'bold 11px system-ui, sans-serif';
-    const airMsg = !micActive ? 'Activa el micrófono arriba' : airDetected ? (cycle < 4 && warmRunning ? '✓ Escucho tu inhalación' : '✓ ¡Aire constante detectado!') : 'Silencio (sopla "Ssssss")';
-    wctx.fillText(airMsg, barX, barY + 36);
-
-    // Rocket on right climbing with progress
-    wctx.textAlign = 'center';
-    const rocketY = h - 46 - (warmProgress / 100) * (h - 95);
-    const rocketX = w * 0.80;
-    if (steadyAir) {
-      wctx.fillStyle = '#f97316';
-      wctx.beginPath();
-      wctx.moveTo(rocketX - 10, rocketY + 20);
-      wctx.lineTo(rocketX + 10, rocketY + 20);
-      wctx.lineTo(rocketX, rocketY + 42 + Math.random() * 14);
-      wctx.closePath();
-      wctx.fill();
-    }
-    wctx.font = '34px system-ui, sans-serif';
-    wctx.fillText('🚀', rocketX, rocketY + 14);
-    wctx.textAlign = 'left';
-  } else {
-    // Roller Coaster (Lip Trills: "Brrrrr" like a car motor) or Rainbow (Humming: "Mmmmm")
-    const isCoaster = warmMode === 'coaster';
-    const dur = 8;
-    const t = warmRunning ? ((elapsed % dur) / dur) : 0;
-    const peakSemi = isCoaster ? 7 : 9; // Do4 -> Sol4 or Do4 -> La4
-    const targetMidi = 60 + Math.sin(t * Math.PI) * peakSemi;
-
-    if (warmGuideOsc && warmRunning) {
-      warmGuideOsc.frequency.setTargetAtTime(midiToFreq(targetMidi), audioCtx.currentTime, 0.04);
-    }
-
-    const { midi } = getLiveMicReading(targetMidi);
-    const minM = 58, maxM = 72;
-    const padX = 68, padTop = 36, padBottom = 38;
-    const mapX = (u) => padX + u * (w - padX - 24);
-    const mapY = drawNoteScaleAxis(wctx, w, h, padTop, padBottom, minM, maxM, targetMidi);
-
-    // Clear kid-friendly explanation right inside the stage
-    wctx.fillStyle = '#cbd5e1';
-    wctx.font = 'bold 12px system-ui, sans-serif';
-    const helperText = isCoaster
-      ? `🎢 Junta labios flojitos y haz "Brrrrr" como cochecito · Rango: ${midiToName(60)} → ${midiToName(67)}`
-      : `🌈 Boca cerrada haciendo "Mmmmm" suave · Rango: ${midiToName(60)} → ${midiToName(69)}`;
-    wctx.fillText(helperText, 64, 22);
-
-    // Draw guide curve
-    wctx.save();
-    wctx.lineWidth = isCoaster ? 10 : 18;
-    wctx.lineCap = 'round';
-    wctx.strokeStyle = isCoaster ? 'rgba(244,114,182,0.35)' : 'rgba(250,204,21,0.22)';
-    wctx.beginPath();
-    for (let i = 0; i <= 60; i++) {
-      const u = i / 60;
-      const y = mapY(60 + Math.sin(u * Math.PI) * peakSemi);
-      if (i === 0) wctx.moveTo(mapX(u), y);
-      else wctx.lineTo(mapX(u), y);
-    }
-    wctx.stroke();
-    wctx.restore();
-
-    const tx = mapX(t), ty = mapY(targetMidi);
-    const { onTarget } = drawAlwaysVisiblePitchBall(wctx, tx, mapY, h, padBottom, midi, warmRunning ? targetMidi : null, minM, maxM);
-
-    if (warmRunning && onTarget) {
-      warmProgress = Math.min(100, warmProgress + 0.35);
-      document.getElementById('warm-score-label').textContent = `Progreso: ${Math.round(warmProgress)}%`;
-      if (!isCoaster) {
-        warmRainbowTrail.push({ x: tx, y: ty, hue: (t * 300) % 360 });
-        if (warmRainbowTrail.length > 260) warmRainbowTrail.shift();
-      }
-    }
-    warmRainbowTrail.forEach(pt => {
-      wctx.fillStyle = `hsla(${pt.hue}, 90%, 60%, 0.85)`;
-      wctx.beginPath();
-      wctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
-      wctx.fill();
-    });
-
-    // Moving guide target marker
-    wctx.fillStyle = '#38bdf8';
-    wctx.beginPath();
-    wctx.arc(tx, ty, 9, 0, Math.PI * 2);
-    wctx.fill();
-    wctx.fillStyle = '#ffffff';
-    wctx.font = 'bold 11px system-ui, sans-serif';
-    wctx.fillText(midiToName(targetMidi), tx - 14, ty - 14);
-  }
-}
-
-// ===================== VOCAL COACH ENGINE (LADDER, FROG, DICTION) =====================
-const coachCanvas = document.getElementById('coach-canvas');
-const cctx = coachCanvas.getContext('2d');
-let coachGame = 'ladder';
-let coachRunning = false;
-let coachRaf = null;
-let ladderStepIdx = 0;
-let ladderHoldTicks = 0;
-let ladderRoot = 60; // Do4 (safe for kids)
-const LADDER_OFFSETS = [0, 2, 4, 5, 7, 5, 4, 2, 0];
-const LADDER_SYLLABLES = ['Ma', 'Me', 'Mi', 'Mo', 'Mu', 'Mo', 'Mi', 'Me', 'Ma'];
-
-// Frog 2-step guided interval game (Step 1: Anchor on Do4 -> Step 2: Jump to Target!)
-const FROG_INTERVALS = [
-  { name: 'Paso corto (Do → Re)', root: 60, target: 62 },
-  { name: '3ra Mayor (Do → Mi)',  root: 60, target: 64 },
-  { name: '4ta Justa (Do → Fa)',  root: 60, target: 65 },
-  { name: '5ta Justa (Do → Sol)', root: 60, target: 67 },
-  { name: 'Octava (Do → Do agudo)', root: 60, target: 72 }
+// Act 3A: 5 Fireflies (Ma-Me-Mi-Mo-Mu on player's calibrated 5-note major scale)
+const FIREFLY_DEFS = [
+  { offset: 0, vowel: 'a', label: 'Maaa' },
+  { offset: 2, vowel: 'e', label: 'Meee' },
+  { offset: 4, vowel: 'i', label: 'Miii' },
+  { offset: 5, vowel: 'o', label: 'Mooo' },
+  { offset: 7, vowel: 'u', label: 'Muuu' }
 ];
-let frogRoundIdx = 0;
-let frogPhase = 'anchor'; // 'anchor' (hold root first) -> 'jump' (hold target)
-let frogAnchorTicks = 0;
-let frogJumpTicks = 0;
-let frogY = 180;
+let lumiFireflyIdx = 0;
+let lumiFireflyHold = 0;
+let lumiLastHintMs = 0;
 
-// Tongue Twisters (Diction)
+// Tongue Twisters (Act 3B Palabra Mágica)
 const TWISTERS = [
   { lang: 'es-MX', text: 'Pepe pecas pica papas con un pico pica papas Pepe pecas' },
   { lang: 'es-MX', text: 'Tres tristes tigres tragaban trigo en un trigal' },
@@ -2501,258 +2233,687 @@ let twisterIdx = 0;
 let dictionAsr = null;
 let dictionRunning = false;
 
-function resizeCoachCanvas() {
-  const rect = coachCanvas.getBoundingClientRect();
+function resizeLumiCanvas() {
+  const rect = lumiCanvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  coachCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
-  coachCanvas.height = Math.floor(270 * dpr);
-  cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  lumiCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
+  lumiCanvas.height = Math.floor(350 * dpr);
+  lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function selectCoachGame(game) {
-  coachGame = game;
-  stopCoach();
-  ['ladder', 'frog', 'diction'].forEach(k => {
-    const el = document.getElementById('coach-card-' + k);
-    el.className = k === game
-      ? 'text-left p-3 rounded-xl border border-[var(--primary)] bg-[var(--background)] transition-all cursor-pointer'
-      : 'text-left p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-all cursor-pointer';
+function updateLumiBaseBadge() {
+  const el = document.getElementById('lumi-base-badge');
+  if (el) el.textContent = `Voz base: ${midiToName(lumiBaseMidi)} (calibrada a ti)`;
+}
+
+function updateLumiHud() {
+  document.getElementById('lumi-stars').textContent = `⭐ ${lumiStars}`;
+  document.getElementById('lumi-score').textContent = String(Math.floor(lumiScore)).padStart(4, '0');
+  document.getElementById('lumi-combo').textContent = `x${lumiCombo}`;
+  [1, 2, 3].forEach(a => {
+    const p = document.getElementById('act-pill-' + a);
+    if (!p) return;
+    p.className = a === lumiAct
+      ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+      : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
   });
-  document.getElementById('coach-canvas-wrap').classList.toggle('hidden', game === 'diction');
-  document.getElementById('coach-diction-wrap').classList.toggle('hidden', game !== 'diction');
-
-  if (game === 'diction') {
-    renderTwister();
-  } else {
-    ladderStepIdx = 0;
-    ladderHoldTicks = 0;
-    frogPhase = 'anchor';
-    frogAnchorTicks = 0;
-    frogJumpTicks = 0;
-    document.getElementById('coach-instruction').textContent = game === 'ladder'
-      ? '🎹 Escalera: apunta tu pelotita de voz al escalón iluminado y sostenlo'
-      : '🐸 Ranita: Paso 1 mantén Do4 para caminar → Paso 2 salta a la nota meta';
-    resizeCoachCanvas();
-    renderCoachFrame();
-  }
 }
 
-function playTone(midi, dur = 0.55) {
-  ensureAudio();
-  const osc = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  osc.type = 'triangle';
-  osc.frequency.value = midiToFreq(midi);
-  const now = audioCtx.currentTime;
-  g.gain.setValueAtTime(0.001, now);
-  g.gain.linearRampToValueAtTime(0.18, now + 0.03);
-  g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-  osc.connect(g).connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + dur + 0.02);
+function buildLumiFlightCourse() {
+  // 38-second magical flight course tailored to lumiBaseMidi!
+  const b = lumiBaseMidi;
+  return [
+    // 1. Easy introductory Rings (give the note)
+    { type: 'ring',    start: 2.5,  dur: 2.0, midi: b + 0, vowel: 'a', label: 'Maaa', sang: false, hit: false },
+    { type: 'ring',    start: 6.5,  dur: 2.0, midi: b + 2, vowel: 'e', label: 'Meee', sang: false, hit: false },
+    { type: 'ring',    start: 10.5, dur: 2.0, midi: b + 4, vowel: 'i', label: 'Miii', sang: false, hit: false },
+    // 2. Long Star Tunnel (hold note steady!)
+    { type: 'tunnel',  start: 14.5, dur: 4.5, midi: b + 4, vowel: 'i', label: 'Mantén Miii', sang: false,
+      stars: [0.1, 0.28, 0.46, 0.64, 0.82, 0.96].map(u => ({ u, got: false })) },
+    // 3. Rainbow Humming Wave (warm smooth up & down!)
+    { type: 'rainbow', start: 21.0, dur: 6.0, baseMidi: b, peak: 7, vowel: 'm', label: 'Mmmmm 🌈', sang: false,
+      stars: [0.15, 0.35, 0.5, 0.65, 0.85].map(u => ({ u, got: false })) },
+    // 4. High Star Tunnel (confident peak hold!)
+    { type: 'tunnel',  start: 29.0, dur: 4.5, midi: b + 7, vowel: 'u', label: 'Mantén Muuu', sang: false,
+      stars: [0.1, 0.28, 0.46, 0.64, 0.82, 0.96].map(u => ({ u, got: false })) },
+    // 5. Final triumphant Ring back home
+    { type: 'ring',    start: 35.0, dur: 2.2, midi: b + 0, vowel: 'a', label: 'Maaa ★', sang: false, hit: false }
+  ];
 }
 
-function playCoachReferenceNote() {
-  if (coachGame === 'ladder') {
-    playTone(ladderRoot + LADDER_OFFSETS[ladderStepIdx], 0.7);
-  } else if (coachGame === 'frog') {
-    const r = FROG_INTERVALS[frogRoundIdx];
-    if (frogPhase === 'anchor') {
-      playTone(r.root, 0.75);
-    } else {
-      playTone(r.target, 0.8);
-    }
-  }
+function replayLumiSyllable() {
+  const m = lumiBaseMidi + (lumiLastSyllable.offset || 0);
+  singHumanSyllable(m, lumiLastSyllable.vowel || 'a', 1.0);
 }
 
-function toggleCoachRun() {
-  if (coachRunning) stopCoach();
-  else startCoach();
-}
-
-function startCoach() {
-  ensureAudio();
-  coachRunning = true;
-  document.getElementById('btn-coach-start').textContent = '■ Detener';
-  playCoachReferenceNote();
-  coachTick();
-}
-
-function stopCoach() {
-  coachRunning = false;
-  if (coachRaf) cancelAnimationFrame(coachRaf);
-  const btn = document.getElementById('btn-coach-start');
-  if (btn) btn.textContent = '▶ Empezar Reto';
+function jumpLumiAct(actNum) {
+  document.getElementById('lumi-finish-overlay').classList.add('hidden');
+  document.getElementById('lumi-diction-panel').classList.add('hidden');
+  document.getElementById('btn-lumi-skip-calib').classList.add('hidden');
   stopDictionAsr();
+
+  lumiAct = actNum;
+  lumiTrail = [];
+  lumiSparkles = [];
+  if (actNum === 1) {
+    lumiSubPhase = 'calibrate';
+    lumiCalibSamples = [];
+    lumiAirCharge = 0;
+    document.getElementById('btn-lumi-skip-calib').classList.remove('hidden');
+    document.getElementById('lumi-story-text').textContent = 'Acto 1/3 · ¡Di «Aaaaa» con tu voz cómoda para despertar a Lumi!';
+    lumiLastSyllable = { offset: 0, vowel: 'a', label: 'Aaaa' };
+  } else if (actNum === 2) {
+    lumiSubPhase = 'flight';
+    lumiFlightStartMs = performance.now();
+    lumiFlightCourse = buildLumiFlightCourse();
+    document.getElementById('lumi-story-text').textContent = 'Acto 2/3 · Valle de las Nubes: ¡Vuela con tu voz por los aros y túneles de estrellas!';
+  } else {
+    lumiSubPhase = 'fireflies';
+    lumiFireflyIdx = 0;
+    lumiFireflyHold = 0;
+    lumiLastHintMs = performance.now();
+    lumiLastSyllable = FIREFLY_DEFS[0];
+    document.getElementById('lumi-story-text').textContent = 'Acto 3/3 · Portal del Concierto: despierta a las 5 luciérnagas (Ma · Me · Mi · Mo · Mu)';
+    if (lumiRunning) singHumanSyllable(lumiBaseMidi, 'a', 1.0);
+  }
+  updateLumiHud();
+  resizeLumiCanvas();
+  renderLumiFrame(0);
 }
 
-function coachTick() {
-  if (!coachRunning) return;
-  renderCoachFrame();
-  coachRaf = requestAnimationFrame(coachTick);
+function skipLumiCalibration() {
+  lumiBaseMidi = 60;
+  updateLumiBaseBadge();
+  lumiSubPhase = 'air';
+  lumiAirCharge = 0;
+  document.getElementById('btn-lumi-skip-calib').classList.add('hidden');
+  document.getElementById('lumi-story-text').textContent = 'Acto 1/3 · ¡Sopla suave «Ssssss» parejito para inflar las alas de Lumi!';
 }
 
-function renderCoachFrame() {
-  const w = coachCanvas.clientWidth || 720;
-  const h = 270;
-  cctx.fillStyle = '#080b18';
-  cctx.fillRect(0, 0, w, h);
+function toggleLumiAdventure() {
+  if (lumiRunning) stopLumiAdventure();
+  else startLumiAdventure();
+}
 
-  if (coachGame === 'ladder') {
-    const targetMidi = ladderRoot + LADDER_OFFSETS[ladderStepIdx];
-    const minM = ladderRoot - 2, maxM = ladderRoot + 9;
+function startLumiAdventure() {
+  ensureAudio();
+  document.getElementById('lumi-finish-overlay').classList.add('hidden');
+  lumiRunning = true;
+  document.getElementById('btn-lumi-start').textContent = '■ Pausar';
+  if (lumiAct === 1 && lumiSubPhase === 'calibrate') {
+    document.getElementById('btn-lumi-skip-calib').classList.remove('hidden');
+    singHumanSyllable(lumiBaseMidi, 'a', 1.0);
+  } else if (lumiAct === 2) {
+    lumiFlightStartMs = performance.now();
+    lumiFlightCourse = buildLumiFlightCourse();
+  } else if (lumiAct === 3 && lumiSubPhase === 'fireflies') {
+    singHumanSyllable(lumiBaseMidi + FIREFLY_DEFS[lumiFireflyIdx].offset, FIREFLY_DEFS[lumiFireflyIdx].vowel, 1.0);
+  }
+  lumiTick();
+}
+
+function stopLumiAdventure() {
+  lumiRunning = false;
+  if (lumiRaf) cancelAnimationFrame(lumiRaf);
+  stopDictionAsr();
+  const btn = document.getElementById('btn-lumi-start');
+  if (btn) btn.textContent = '▶ Empezar Viaje';
+}
+
+function restartLumiAdventure() {
+  lumiStars = 0;
+  lumiScore = 0;
+  lumiCombo = 1;
+  lumiStreak = 0;
+  jumpLumiAct(1);
+  startLumiAdventure();
+}
+
+function finishLumiAdventure() {
+  stopLumiAdventure();
+  document.getElementById('lumi-diction-panel').classList.add('hidden');
+  const medal = lumiStars >= 18
+    ? { icon: '🌟', title: 'Estrella de Oro' }
+    : lumiStars >= 9
+      ? { icon: '🥈', title: 'Ala de Plata' }
+      : { icon: '✨', title: 'Voz Caliente y Lista' };
+  document.getElementById('lumi-medal-icon').textContent = medal.icon;
+  document.getElementById('lumi-medal-title').textContent = medal.title;
+  document.getElementById('lumi-end-stars').textContent = String(lumiStars);
+  document.getElementById('lumi-end-score').textContent = String(Math.floor(lumiScore));
+  document.getElementById('lumi-end-base').textContent = midiToName(lumiBaseMidi);
+  document.getElementById('lumi-finish-overlay').classList.remove('hidden');
+}
+
+function getLiveMicReading(demoTargetMidi) {
+  let midi = null;
+  let rms = 0;
+  const demoOn = document.getElementById('demo-voice').checked || document.getElementById('lumi-demo-voice')?.checked;
+  if (micActive && analyser && micBuf) {
+    analyser.getFloatTimeDomainData(micBuf);
+    for (let i = 0; i < micBuf.length; i++) rms += micBuf[i] * micBuf[i];
+    rms = Math.sqrt(rms / micBuf.length);
+    updateVocalSafety(rms);
+    const hz = detectPitchHz(micBuf, audioCtx.sampleRate);
+    if (hz > 0) midi = freqToMidi(hz);
+    updateGlobalMicBar(rms, midi);
+  } else if (demoOn && demoTargetMidi != null) {
+    rms = 0.14;
+    midi = demoTargetMidi + Math.sin(performance.now() * 0.007) * 0.22;
+  }
+  return { midi, rms };
+}
+
+function spawnSparkles(x, y, color, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const spd = 1.4 + Math.random() * 2.4;
+    lumiSparkles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color });
+  }
+}
+
+function drawNoteScaleAxis(c, w, h, padTop, padBottom, minM, maxM, highlightMidi = null) {
+  const naturalOffsets = new Set([0, 2, 4, 5, 7, 9, 11]);
+  const mapY = (m) => h - padBottom - ((m - minM) / Math.max(1, maxM - minM)) * (h - padTop - padBottom);
+
+  c.save();
+  // Top & Bottom kid-friendly icons (Agudo 🐦 / Grave 🐻)
+  c.fillStyle = '#f472b6';
+  c.font = 'bold 11px system-ui, sans-serif';
+  c.fillText('🐦 Agudo', 8, padTop - 10);
+  c.fillStyle = '#60a5fa';
+  c.fillText('🐻 Grave', 8, h - 10);
+
+  for (let m = Math.ceil(minM); m <= Math.floor(maxM); m++) {
+    const isNat = naturalOffsets.has(((m % 12) + 12) % 12);
+    const isTarget = highlightMidi !== null && Math.round(highlightMidi) === m;
+    if (!isNat && !isTarget) continue;
+    const y = mapY(m);
+    c.strokeStyle = isTarget ? 'rgba(56,189,248,0.38)' : 'rgba(255,255,255,0.06)';
+    c.lineWidth = isTarget ? 1.8 : 1;
+    c.beginPath(); c.moveTo(60, y); c.lineTo(w - 10, y); c.stroke();
+
+    c.fillStyle = isTarget ? '#38bdf8' : 'rgba(148,163,184,0.7)';
+    c.font = isTarget ? 'bold 11px system-ui, sans-serif' : '10px system-ui, sans-serif';
+    c.textAlign = 'right';
+    c.fillText(midiToName(m), 54, y + 3);
+  }
+  c.textAlign = 'left';
+  c.restore();
+  return mapY;
+}
+
+// Custom adorable animated Lumi Bird-Star character
+function drawLumiBird(c, x, y, onPitch, isSilent, timeSec, guideDir = 0, label = '') {
+  const flap = isSilent ? Math.sin(timeSec * 3) * 3 : Math.sin(timeSec * 18) * 10;
+  const wobble = (!onPitch && !isSilent && guideDir !== 0) ? Math.sin(timeSec * 22) * 2.5 : 0;
+
+  c.save();
+  c.translate(x, y + wobble);
+
+  // Soft magical aura
+  const auraR = onPitch ? 34 : 24;
+  const grad = c.createRadialGradient(0, 0, 4, 0, 0, auraR);
+  grad.addColorStop(0, onPitch ? 'rgba(16,185,129,0.65)' : isSilent ? 'rgba(148,163,184,0.28)' : 'rgba(250,204,21,0.50)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = grad;
+  c.beginPath(); c.arc(0, 0, auraR, 0, Math.PI * 2); c.fill();
+
+  // Wing
+  c.fillStyle = onPitch ? '#34d399' : '#38bdf8';
+  c.beginPath();
+  c.ellipse(-6, -2 + flap * 0.5, 13, 7, -0.35 + flap * 0.04, 0, Math.PI * 2);
+  c.fill();
+
+  // Body
+  c.fillStyle = onPitch ? '#fde047' : isSilent ? '#cbd5e1' : '#facc15';
+  c.beginPath();
+  c.ellipse(0, 0, 16, 13, 0, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = '#ffffff';
+  c.lineWidth = 2;
+  c.stroke();
+
+  // Cute Beak
+  c.fillStyle = '#f97316';
+  c.beginPath();
+  c.moveTo(15, -3); c.lineTo(23, 1); c.lineTo(15, 5);
+  c.closePath(); c.fill();
+
+  // Expressive Eye
+  c.fillStyle = '#090b14';
+  c.beginPath(); c.arc(7, -3, 2.8, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#ffffff';
+  c.beginPath(); c.arc(8, -4, 1, 0, Math.PI * 2); c.fill();
+
+  // Friendly directional arrow for kids (Up = bird, Down = bear)
+  if (!isSilent && guideDir !== 0 && !onPitch) {
+    c.fillStyle = '#facc15';
+    c.font = 'bold 12px system-ui, sans-serif';
+    c.textAlign = 'center';
+    if (guideDir > 0) {
+      c.fillText('⬆️ ¡Más agudo!', 0, -24);
+    } else {
+      c.fillText('⬇️ ¡Más grave!', 0, 32);
+    }
+  } else if (label) {
+    c.fillStyle = onPitch ? '#34d399' : '#cbd5e1';
+    c.font = 'bold 11px system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.fillText(label, 0, -22);
+  }
+  c.textAlign = 'left';
+  c.restore();
+}
+
+function lumiTick() {
+  if (!lumiRunning) return;
+  const elapsed = (performance.now() - lumiFlightStartMs) / 1000;
+  renderLumiFrame(elapsed);
+  lumiRaf = requestAnimationFrame(lumiTick);
+}
+
+function renderLumiFrame(elapsed) {
+  const w = lumiCanvas.clientWidth || 720;
+  const h = 350;
+  const timeSec = performance.now() / 1000;
+
+  // Starry night sky gradient
+  const sky = lctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#070a1c');
+  sky.addColorStop(0.6, '#101736');
+  sky.addColorStop(1, '#181430');
+  lctx.fillStyle = sky;
+  lctx.fillRect(0, 0, w, h);
+
+  // Twinkling parallax stars
+  lctx.fillStyle = 'rgba(255,255,255,0.42)';
+  for (let i = 0; i < 36; i++) {
+    const sx = ((i * 89) - timeSec * (lumiAct === 2 ? 22 : 6)) % w;
+    const fx = sx < 0 ? sx + w : sx;
+    const sy = (i * 47) % (h - 40);
+    lctx.fillRect(fx, sy, (i % 3 === 0) ? 2.5 : 1.5, (i % 3 === 0) ? 2.5 : 1.5);
+  }
+
+  // Update & draw sparkles
+  lumiSparkles = lumiSparkles.filter(sp => sp.life > 0.04);
+  lumiSparkles.forEach(sp => {
+    sp.x += sp.vx; sp.y += sp.vy; sp.life *= 0.93;
+    lctx.fillStyle = sp.color;
+    lctx.globalAlpha = sp.life;
+    lctx.beginPath(); lctx.arc(sp.x, sp.y, 3.5 * sp.life, 0, Math.PI * 2); lctx.fill();
+    lctx.globalAlpha = 1;
+  });
+
+  // ==================== ACT 1: DESPERTAR (CALIBRACIÓN + AIRE) ====================
+  if (lumiAct === 1) {
+    const { midi, rms } = getLiveMicReading(lumiBaseMidi);
+
+    // Cozy glowing nest in center
+    lctx.fillStyle = 'rgba(180, 120, 60, 0.35)';
+    lctx.beginPath(); lctx.ellipse(w * 0.5, h * 0.72, 90, 26, 0, 0, Math.PI * 2); lctx.fill();
+    lctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+    lctx.lineWidth = 3; lctx.stroke();
+
+    if (lumiSubPhase === 'calibrate') {
+      if (lumiRunning && midi !== null && midi >= 44 && midi <= 76) {
+        lumiCalibSamples.push(midi);
+      }
+      const pct = Math.min(100, Math.round((lumiCalibSamples.length / 42) * 100));
+
+      // Progress ring around Lumi
+      lctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      lctx.lineWidth = 8;
+      lctx.beginPath(); lctx.arc(w * 0.5, h * 0.52, 54, 0, Math.PI * 2); lctx.stroke();
+      lctx.strokeStyle = '#38bdf8';
+      lctx.beginPath();
+      lctx.arc(w * 0.5, h * 0.52, 54, -Math.PI / 2, -Math.PI / 2 + (pct / 100) * Math.PI * 2);
+      lctx.stroke();
+
+      drawLumiBird(lctx, w * 0.5, h * 0.52, pct > 30, midi === null, timeSec, 0, midi ? `Escuchando ${midiToName(midi)}` : 'Di "Aaaaa" cómodo');
+
+      lctx.fillStyle = '#ffffff';
+      lctx.font = 'bold 14px system-ui, sans-serif';
+      lctx.textAlign = 'center';
+      lctx.fillText(`Paso 1/2: Conociendo tu voz humana (${pct}%)`, w * 0.5, 42);
+      lctx.fillStyle = '#94a3b8';
+      lctx.font = '12px system-ui, sans-serif';
+      lctx.fillText('Canta un "Aaaaa" natural y sin esfuerzo — todo el juego se adaptará a tu tono', w * 0.5, 64);
+      lctx.textAlign = 'left';
+
+      if (lumiRunning && lumiCalibSamples.length >= 42) {
+        const sorted = lumiCalibSamples.slice().sort((a, b) => a - b);
+        const median = sorted[Math.floor(sorted.length / 2)];
+        lumiBaseMidi = Math.max(48, Math.min(67, Math.round(median)));
+        updateLumiBaseBadge();
+        spawnSparkles(w * 0.5, h * 0.52, '#facc15', 16);
+        playStarChime(lumiBaseMidi);
+        lumiStars += 2;
+        lumiScore += 200;
+        updateLumiHud();
+        lumiSubPhase = 'air';
+        document.getElementById('btn-lumi-skip-calib').classList.add('hidden');
+        document.getElementById('lumi-story-text').textContent = `¡Voz calibrada en ${midiToName(lumiBaseMidi)}! Ahora sopla suave «Ssssss» para despegar`;
+      }
+    } else {
+      // SubPhase 'air': Gentle breath warm-up ("Sssss") with live air bar!
+      const airOk = rms > 0.012 || document.getElementById('demo-voice').checked || document.getElementById('lumi-demo-voice')?.checked;
+      if (lumiRunning && airOk) lumiAirCharge = Math.min(100, lumiAirCharge + 0.65);
+
+      const liftY = h * 0.58 - (lumiAirCharge / 100) * 110;
+      drawLumiBird(lctx, w * 0.5, liftY, airOk, !airOk, timeSec, 0, airOk ? '¡Despegando! ✨' : 'Sopla "Sssss" suave');
+
+      // Live air meter bar right below Lumi
+      const bx = w * 0.25, by = h - 56, bw = w * 0.5, bh = 18;
+      lctx.fillStyle = 'rgba(255,255,255,0.1)';
+      roundRect(lctx, bx, by, bw, bh, 9); lctx.fill();
+      lctx.fillStyle = airOk ? '#10b981' : '#38bdf8';
+      roundRect(lctx, bx, by, Math.max(8, (lumiAirCharge / 100) * bw), bh, 9); lctx.fill();
+
+      lctx.fillStyle = '#ffffff';
+      lctx.font = 'bold 13px system-ui, sans-serif';
+      lctx.textAlign = 'center';
+      lctx.fillText(`Paso 2/2: Sopla «Ssssss» parejito para encender las alas (${Math.round(lumiAirCharge)}%)`, w * 0.5, 42);
+      lctx.fillStyle = airOk ? '#34d399' : '#94a3b8';
+      lctx.font = '12px system-ui, sans-serif';
+      lctx.fillText(airOk ? '✓ ¡Aire constante detectado! Sigue así...' : 'Inhala por la panza y suelta "Sssssss" sin gritar', w * 0.5, by - 10);
+      lctx.textAlign = 'left';
+
+      if (lumiRunning && lumiAirCharge >= 100) {
+        lumiStars += 3;
+        lumiScore += 300;
+        updateLumiHud();
+        playStarChime(lumiBaseMidi + 7);
+        jumpLumiAct(2);
+      }
+    }
+    return;
+  }
+
+  // ==================== ACT 2: VALLE DE LAS NUBES (FLAPPY BIRD MUSICAL) ====================
+  if (lumiAct === 2) {
+    const minM = lumiBaseMidi - 2;
+    const maxM = lumiBaseMidi + 9;
     const padTop = 36, padBottom = 38;
-    const mapY = drawNoteScaleAxis(cctx, w, h, padTop, padBottom, minM, maxM, targetMidi);
+    const birdX = Math.max(115, w * 0.22);
+    const pxPerSec = Math.min(135, w * 0.17);
+    const now = lumiRunning ? elapsed : 0;
 
-    const { midi } = getLiveMicReading(targetMidi);
-    const hit = midi !== null && Math.abs(signedPitchError(midi, targetMidi)) <= 1.2;
-
-    if (coachRunning && hit) {
-      ladderHoldTicks++;
-      if (ladderHoldTicks >= 28) {
-        ladderHoldTicks = 0;
-        ladderStepIdx = (ladderStepIdx + 1) % LADDER_OFFSETS.length;
-        if (ladderStepIdx === 0) ladderRoot = ladderRoot >= 64 ? 60 : ladderRoot + 1;
-        playCoachReferenceNote();
+    // Determine active or upcoming element for target pitch & auto vocal syllable!
+    let activeTargetMidi = null;
+    let activeElem = null;
+    for (const item of lumiFlightCourse) {
+      // Sing human syllable 1.4s before item reaches Lumi so child hears what to imitate!
+      if (lumiRunning && !item.sang && now >= item.start - 1.4) {
+        item.sang = true;
+        const m = item.type === 'rainbow' ? item.baseMidi + 4 : item.midi;
+        lumiLastSyllable = { offset: m - lumiBaseMidi, vowel: item.vowel, label: item.label };
+        singHumanSyllable(m, item.vowel, item.type === 'tunnel' ? 1.2 : 0.95);
       }
-    } else if (ladderHoldTicks > 0) {
-      ladderHoldTicks = Math.max(0, ladderHoldTicks - 1);
-    }
-
-    const steps = 9;
-    const leftMargin = 66;
-    const stepW = (w - leftMargin - 18) / steps;
-    let curStepCenterX = leftMargin + stepW / 2;
-
-    for (let i = 0; i < steps; i++) {
-      const m = ladderRoot + LADDER_OFFSETS[i];
-      const x = leftMargin + i * stepW;
-      const y = mapY(m);
-      const isCur = i === ladderStepIdx;
-      const isDone = i < ladderStepIdx;
-      if (isCur) curStepCenterX = x + stepW / 2;
-
-      cctx.fillStyle = isCur ? (hit ? '#10b981' : '#38bdf8') : isDone ? 'rgba(16,185,129,0.45)' : 'rgba(255,255,255,0.12)';
-      roundRect(cctx, x + 3, y - 13, stepW - 6, 26, 8);
-      cctx.fill();
-
-      cctx.fillStyle = '#ffffff';
-      cctx.font = 'bold 11px system-ui, sans-serif';
-      cctx.textAlign = 'center';
-      cctx.fillText(isDone ? '★' : midiToName(m, false), x + stepW / 2, y + 4);
-
-      if (isCur) {
-        cctx.fillStyle = '#facc15';
-        roundRect(cctx, x + 5, y + 16, ((stepW - 10) * ladderHoldTicks) / 28, 5, 3);
-        cctx.fill();
-        cctx.fillText(`${LADDER_SYLLABLES[i]} (${midiToName(m)})`, x + stepW / 2, y - 20);
-      }
-    }
-    cctx.textAlign = 'left';
-
-    // Always-visible live pitch ball right on the active step column!
-    drawAlwaysVisiblePitchBall(cctx, curStepCenterX, mapY, h, padBottom, midi, targetMidi, minM, maxM);
-
-    cctx.fillStyle = '#cbd5e1';
-    cctx.font = 'bold 12px system-ui, sans-serif';
-    cctx.fillText(`🎹 Escalera · Meta actual: ${midiToName(targetMidi)} (${LADDER_SYLLABLES[ladderStepIdx]})`, 64, 22);
-  } else if (coachGame === 'frog') {
-    const round = FROG_INTERVALS[frogRoundIdx];
-    const activeTarget = frogPhase === 'anchor' ? round.root : round.target;
-    const minM = 58, maxM = 74;
-    const padTop = 36, padBottom = 38;
-    const mapY = drawNoteScaleAxis(cctx, w, h, padTop, padBottom, minM, maxM, activeTarget);
-
-    const { midi } = getLiveMicReading(activeTarget);
-    const hit = midi !== null && Math.abs(signedPitchError(midi, activeTarget)) <= 1.25;
-
-    if (coachRunning && hit) {
-      if (frogPhase === 'anchor') {
-        frogAnchorTicks++;
-        if (frogAnchorTicks >= 26) {
-          frogPhase = 'jump';
-          frogJumpTicks = 0;
-          playCoachReferenceNote();
-        }
-      } else {
-        frogJumpTicks++;
-        if (frogJumpTicks >= 30) {
-          frogRoundIdx = (frogRoundIdx + 1) % FROG_INTERVALS.length;
-          frogPhase = 'anchor';
-          frogAnchorTicks = 0;
-          frogJumpTicks = 0;
-          playCoachReferenceNote();
+      if (now >= item.start - 0.2 && now <= item.start + item.dur + 0.2) {
+        activeElem = item;
+        if (item.type === 'rainbow') {
+          const u = Math.max(0, Math.min(1, (now - item.start) / item.dur));
+          activeTargetMidi = item.baseMidi + Math.sin(u * Math.PI) * item.peak;
+        } else {
+          activeTargetMidi = item.midi;
         }
       }
     }
 
-    const rootY = mapY(round.root);
-    const targetY = mapY(round.target);
-    const leftX = Math.max(120, w * 0.28);
-    const midX = w * 0.50;
-    const rightX = w * 0.76;
+    const mapY = drawNoteScaleAxis(lctx, w, h, padTop, padBottom, minM, maxM, activeTargetMidi);
+    const { midi } = getLiveMicReading(activeTargetMidi ?? lumiBaseMidi);
 
-    // Step 1 path: horizontal line on Do4 showing frog walking along the note
-    cctx.save();
-    cctx.strokeStyle = frogPhase === 'anchor' ? '#38bdf8' : '#10b981';
-    cctx.lineWidth = 5;
-    cctx.beginPath();
-    cctx.moveTo(leftX, rootY);
-    cctx.lineTo(midX, rootY);
-    cctx.stroke();
-
-    // Step 2 path: glowing dashed jump arc from anchor to target note
-    cctx.strokeStyle = frogPhase === 'jump' ? '#facc15' : 'rgba(255,255,255,0.22)';
-    cctx.lineWidth = 3;
-    cctx.setLineDash([6, 6]);
-    cctx.beginPath();
-    cctx.moveTo(midX, rootY);
-    cctx.quadraticCurveTo((midX + rightX) / 2, Math.min(rootY, targetY) - 42, rightX, targetY);
-    cctx.stroke();
-    cctx.setLineDash([]);
-    cctx.restore();
-
-    // Lily pads
-    cctx.fillStyle = frogPhase === 'anchor' ? (hit ? '#10b981' : '#38bdf8') : 'rgba(16,185,129,0.45)';
-    cctx.beginPath(); cctx.ellipse(leftX, rootY, 44, 15, 0, 0, Math.PI * 2); cctx.fill();
-
-    cctx.fillStyle = frogPhase === 'jump' ? (hit ? '#10b981' : '#facc15') : 'rgba(255,255,255,0.16)';
-    cctx.beginPath(); cctx.ellipse(rightX, targetY, 48, 16, 0, 0, Math.PI * 2); cctx.fill();
-
-    // Frog position: glides horizontally along root during Step 1, then follows voice pitch during Step 2
-    const frogX = frogPhase === 'anchor'
-      ? leftX + (frogAnchorTicks / 26) * (midX - leftX)
-      : midX + (frogJumpTicks / 30) * (rightX - midX);
-    let desiredFrogY = frogPhase === 'anchor' ? rootY : targetY;
+    // Compute Lumi's Y position smoothly (parked gracefully near bottom when silent — NO Game Over!)
+    let desiredY = h - padBottom - 8;
+    let onPitch = false;
+    let guideDir = 0;
     if (midi !== null) {
       let disp = midi;
       while (disp < minM) disp += 12;
       while (disp > maxM) disp -= 12;
-      desiredFrogY = mapY(disp);
+      desiredY = mapY(disp);
+      if (activeTargetMidi !== null) {
+        const err = signedPitchError(midi, activeTargetMidi);
+        onPitch = Math.abs(err) <= 1.5; // Generous kid-friendly margin!
+        if (!onPitch) guideDir = err < 0 ? 1 : -1;
+      }
     }
-    frogY += (desiredFrogY - frogY) * 0.22;
+    lumiBirdY += (desiredY - lumiBirdY) * 0.24;
 
-    cctx.font = '30px system-ui, sans-serif';
-    cctx.textAlign = 'center';
-    cctx.fillText('🐸', frogX, frogY + 8);
+    // Draw course items (Rings, Star Tunnels, Rainbow Wave)
+    for (const item of lumiFlightCourse) {
+      const x1 = birdX + (item.start - now) * pxPerSec;
+      const x2 = birdX + (item.start + item.dur - now) * pxPerSec;
+      if (x2 < -60 || x1 > w + 80) continue;
 
-    cctx.fillStyle = '#ffffff';
-    cctx.font = 'bold 11px system-ui, sans-serif';
-    cctx.fillText(`Paso 1: ${midiToName(round.root)} (${Math.round((frogAnchorTicks / 26) * 100)}%)`, leftX, rootY + 30);
-    cctx.fillText(`Paso 2: ${midiToName(round.target)} (${Math.round((frogJumpTicks / 30) * 100)}%)`, rightX, targetY + 30);
-    cctx.textAlign = 'left';
+      if (item.type === 'ring') {
+        const ry = mapY(item.midi);
+        const cx = (x1 + x2) / 2;
+        lctx.save();
+        lctx.strokeStyle = item.hit ? '#10b981' : '#38bdf8';
+        lctx.lineWidth = 6;
+        lctx.shadowColor = item.hit ? '#10b981' : '#38bdf8';
+        lctx.shadowBlur = 14;
+        lctx.beginPath(); lctx.ellipse(cx, ry, 18, 34, 0, 0, Math.PI * 2); lctx.stroke();
+        lctx.shadowBlur = 0;
+        lctx.fillStyle = '#ffffff';
+        lctx.font = 'bold 12px system-ui, sans-serif';
+        lctx.textAlign = 'center';
+        lctx.fillText(`${item.label} (${midiToName(item.midi, false)})`, cx, ry - 42);
+        lctx.restore();
 
-    // Always-visible pitch ball right alongside the frog!
-    drawAlwaysVisiblePitchBall(cctx, frogX, mapY, h, padBottom, midi, activeTarget, minM, maxM);
+        if (lumiRunning && !item.hit && Math.abs(cx - birdX) < 28 && onPitch) {
+          item.hit = true;
+          lumiStars += 2;
+          lumiStreak++;
+          lumiCombo = Math.min(4, 1 + Math.floor(lumiStreak / 3));
+          lumiScore += 150 * lumiCombo;
+          playStarChime(item.midi);
+          spawnSparkles(birdX, lumiBirdY, '#34d399', 12);
+          updateLumiHud();
+        }
+      } else if (item.type === 'tunnel') {
+        const ty = mapY(item.midi);
+        const tw = Math.max(40, x2 - x1);
+        lctx.save();
+        lctx.fillStyle = 'rgba(56,189,248,0.16)';
+        lctx.strokeStyle = 'rgba(56,189,248,0.55)';
+        lctx.lineWidth = 2.5;
+        roundRect(lctx, x1, ty - 26, tw, 52, 26);
+        lctx.fill(); lctx.stroke();
+        lctx.fillStyle = '#fde68a';
+        lctx.font = 'bold 12px system-ui, sans-serif';
+        lctx.fillText(`${item.label} (${midiToName(item.midi, false)})`, x1 + 14, ty - 32);
 
-    const stepMsg = frogPhase === 'anchor'
-      ? `🐸 Paso 1/2: Sostén ${midiToName(round.root)} para caminar por la línea`
-      : `🐸 Paso 2/2: ¡Ahora salta con tu voz hasta ${midiToName(round.target)}!`;
-    cctx.fillStyle = '#facc15';
-    cctx.font = 'bold 12px system-ui, sans-serif';
-    cctx.fillText(stepMsg, 64, 22);
-    if (coachRunning) document.getElementById('coach-instruction').textContent = stepMsg;
+        // Collectible stars inside tunnel
+        item.stars.forEach(st => {
+          const sx = x1 + st.u * tw;
+          if (!st.got) {
+            lctx.font = '18px system-ui, sans-serif';
+            lctx.textAlign = 'center';
+            lctx.fillText('⭐', sx, ty + 6);
+            if (lumiRunning && Math.abs(sx - birdX) < 22 && onPitch) {
+              st.got = true;
+              lumiStars++;
+              lumiStreak++;
+              lumiCombo = Math.min(4, 1 + Math.floor(lumiStreak / 3));
+              lumiScore += 45 * lumiCombo;
+              playStarChime(item.midi);
+              spawnSparkles(sx, ty, '#facc15', 6);
+              updateLumiHud();
+            }
+          }
+        });
+        lctx.restore();
+      } else if (item.type === 'rainbow') {
+        lctx.save();
+        lctx.lineWidth = 24;
+        lctx.lineCap = 'round';
+        lctx.strokeStyle = 'rgba(236,72,153,0.28)';
+        lctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const u = i / 40;
+          const rx = x1 + u * (x2 - x1);
+          const ry = mapY(item.baseMidi + Math.sin(u * Math.PI) * item.peak);
+          if (i === 0) lctx.moveTo(rx, ry); else lctx.lineTo(rx, ry);
+        }
+        lctx.stroke();
+        lctx.fillStyle = '#f472b6';
+        lctx.font = 'bold 12px system-ui, sans-serif';
+        lctx.fillText(item.label, x1 + 10, mapY(item.baseMidi + item.peak) - 18);
+
+        item.stars.forEach(st => {
+          const sx = x1 + st.u * (x2 - x1);
+          const sy = mapY(item.baseMidi + Math.sin(st.u * Math.PI) * item.peak);
+          if (!st.got) {
+            lctx.font = '18px system-ui, sans-serif';
+            lctx.textAlign = 'center';
+            lctx.fillText('🌟', sx, sy + 6);
+            if (lumiRunning && Math.abs(sx - birdX) < 24 && onPitch) {
+              st.got = true;
+              lumiStars++;
+              lumiScore += 60 * lumiCombo;
+              playStarChime(item.baseMidi + Math.sin(st.u * Math.PI) * item.peak);
+              spawnSparkles(sx, sy, '#f472b6', 8);
+              updateLumiHud();
+            }
+          }
+        });
+        lctx.restore();
+      }
+    }
+
+    // Continuous voice trail behind Lumi
+    if (lumiRunning) {
+      lumiTrail.push({ x: birdX, y: lumiBirdY, onPitch, silent: midi === null, hue: (timeSec * 120) % 360 });
+      lumiTrail.forEach(p => { p.x -= 2.4; });
+      lumiTrail = lumiTrail.filter(p => p.x > 60);
+    }
+    if (lumiTrail.length > 2) {
+      lctx.save();
+      lctx.lineWidth = 4;
+      lctx.lineCap = 'round';
+      for (let i = 1; i < lumiTrail.length; i++) {
+        const a = lumiTrail[i - 1], b = lumiTrail[i];
+        if (b.silent) continue;
+        lctx.strokeStyle = activeElem?.type === 'rainbow' && b.onPitch
+          ? `hsl(${b.hue}, 90%, 62%)`
+          : b.onPitch ? '#34d399' : '#f59e0b';
+        lctx.beginPath(); lctx.moveTo(a.x, a.y); lctx.lineTo(b.x, b.y); lctx.stroke();
+      }
+      lctx.restore();
+    }
+
+    drawLumiBird(lctx, birdX, lumiBirdY, onPitch, midi === null, timeSec, guideDir,
+      midi ? `${midiToName(midi)}` : 'Canta para volar');
+
+    // Progress bar of Act 2 at top right
+    const pctFlight = Math.min(100, Math.round((now / 39) * 100));
+    lctx.fillStyle = '#94a3b8';
+    lctx.font = 'bold 11px system-ui, sans-serif';
+    lctx.textAlign = 'right';
+    lctx.fillText(`Valle de las Nubes: ${pctFlight}%`, w - 16, 22);
+    lctx.textAlign = 'left';
+
+    if (lumiRunning && now >= 39.2) {
+      jumpLumiAct(3);
+    }
+    return;
   }
+
+  // ==================== ACT 3: PORTAL DEL CONCIERTO (5 LUCIÉRNAGAS + DICCIÓN) ====================
+  const minM = lumiBaseMidi - 2;
+  const maxM = lumiBaseMidi + 9;
+  const padTop = 36, padBottom = 38;
+  const activeFf = FIREFLY_DEFS[lumiFireflyIdx] || FIREFLY_DEFS[4];
+  const targetMidi = lumiBaseMidi + activeFf.offset;
+  const mapY = drawNoteScaleAxis(lctx, w, h, padTop, padBottom, minM, maxM, lumiSubPhase === 'fireflies' ? targetMidi : null);
+
+  const { midi } = getLiveMicReading(targetMidi);
+  let onPitch = false, guideDir = 0;
+  let desiredY = h - padBottom - 8;
+  if (midi !== null) {
+    let disp = midi;
+    while (disp < minM) disp += 12;
+    while (disp > maxM) disp -= 12;
+    desiredY = mapY(disp);
+    const err = signedPitchError(midi, targetMidi);
+    onPitch = Math.abs(err) <= 1.35;
+    if (!onPitch) guideDir = err < 0 ? 1 : -1;
+  }
+  lumiBirdY += (desiredY - lumiBirdY) * 0.24;
+
+  // Auto-replay human syllable if child takes > 4s to find it
+  if (lumiRunning && lumiSubPhase === 'fireflies' && performance.now() - lumiLastHintMs > 4200 && !onPitch) {
+    lumiLastHintMs = performance.now();
+    singHumanSyllable(targetMidi, activeFf.vowel, 1.0);
+  }
+
+  // Draw 5 glowing Fireflies in a staircase
+  const leftM = 110;
+  const spacing = (w - leftM - 60) / 5;
+  let activeX = leftM;
+
+  FIREFLY_DEFS.forEach((ff, idx) => {
+    const fx = leftM + idx * spacing + spacing * 0.45;
+    const fy = mapY(lumiBaseMidi + ff.offset);
+    const isCur = lumiSubPhase === 'fireflies' && idx === lumiFireflyIdx;
+    const isDone = lumiSubPhase === 'diction' || idx < lumiFireflyIdx;
+    if (isCur) activeX = fx;
+
+    lctx.save();
+    lctx.fillStyle = isDone ? '#10b981' : isCur ? (onPitch ? '#10b981' : '#facc15') : 'rgba(255,255,255,0.16)';
+    lctx.beginPath(); lctx.arc(fx, fy, isCur ? 22 : 16, 0, Math.PI * 2); lctx.fill();
+
+    if (isCur) {
+      lctx.strokeStyle = '#38bdf8';
+      lctx.lineWidth = 4;
+      lctx.beginPath();
+      lctx.arc(fx, fy, 28, -Math.PI / 2, -Math.PI / 2 + (lumiFireflyHold / 36) * Math.PI * 2);
+      lctx.stroke();
+    }
+
+    lctx.fillStyle = '#090b14';
+    lctx.font = 'bold 12px system-ui, sans-serif';
+    lctx.textAlign = 'center';
+    lctx.fillText(isDone ? '⭐' : ff.label, fx, fy + 4);
+    lctx.fillStyle = '#cbd5e1';
+    lctx.font = '11px system-ui, sans-serif';
+    lctx.fillText(midiToName(lumiBaseMidi + ff.offset, false), fx, fy + 36);
+    lctx.restore();
+  });
+
+  if (lumiRunning && lumiSubPhase === 'fireflies') {
+    if (onPitch) {
+      lumiFireflyHold++;
+      if (lumiFireflyHold >= 36) {
+        lumiFireflyHold = 0;
+        lumiStars += 2;
+        lumiScore += 200 * lumiCombo;
+        playStarChime(targetMidi);
+        spawnSparkles(activeX, mapY(targetMidi), '#facc15', 14);
+        updateLumiHud();
+        lumiFireflyIdx++;
+        if (lumiFireflyIdx >= FIREFLY_DEFS.length) {
+          lumiSubPhase = 'diction';
+          document.getElementById('lumi-diction-panel').classList.remove('hidden');
+          document.getElementById('lumi-story-text').textContent = '✨ ¡5 Luciérnagas encendidas! Di la Palabra Mágica abajo para abrir el concierto';
+          renderTwister();
+        } else {
+          lumiLastSyllable = FIREFLY_DEFS[lumiFireflyIdx];
+          lumiLastHintMs = performance.now();
+          singHumanSyllable(lumiBaseMidi + lumiLastSyllable.offset, lumiLastSyllable.vowel, 1.0);
+        }
+      }
+    } else if (lumiFireflyHold > 0) {
+      lumiFireflyHold = Math.max(0, lumiFireflyHold - 0.35); // Gentle decay so kids never feel punished!
+    }
+  }
+
+  drawLumiBird(lctx, Math.max(78, activeX - 46), lumiBirdY, onPitch, midi === null, timeSec,
+    lumiSubPhase === 'fireflies' ? guideDir : 0,
+    lumiSubPhase === 'fireflies' ? `Canta "${activeFf.label}"` : '¡Portal Abierto! 🎉');
 }
 
 let dictionMatchedIndices = new Set();
@@ -2849,6 +3010,8 @@ populateDropdown();
 loadSongById(SONGS[0].id);
 resizeCanvas();
 renderHighway(0);
+updateLumiBaseBadge();
+updateLumiHud();
 renderTwister();
 </script>
 </body>
