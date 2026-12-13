@@ -2475,21 +2475,53 @@ function renderCoachFrame() {
   }
 }
 
+let dictionMatchedIndices = new Set();
+let dictionCursor = 0;
+
+function matchTwisterSequence(spokenText) {
+  const targetTokens = TWISTERS[twisterIdx].text.split(' ').map(normalizeText);
+  const spokenTokens = normalizeText(spokenText).split(' ').filter(Boolean);
+
+  let ti = 0;
+  const matchedNow = new Set();
+  for (let si = 0; si < spokenTokens.length && ti < targetTokens.length; si++) {
+    const sw = spokenTokens[si];
+    // Look ahead up to 2 words in case ASR skips a short connector word
+    const maxLook = Math.min(targetTokens.length - 1, ti + 2);
+    for (let k = ti; k <= maxLook; k++) {
+      if (targetTokens[k] === sw) {
+        matchedNow.add(k);
+        ti = k + 1;
+        break;
+      }
+    }
+  }
+
+  // Keep monotonic progress so interim ASR revisions don't flicker completed words
+  matchedNow.forEach(idx => dictionMatchedIndices.add(idx));
+  if (ti > dictionCursor) dictionCursor = ti;
+}
+
 function renderTwister() {
   const tw = TWISTERS[twisterIdx];
   const words = tw.text.split(' ');
-  const html = words.map(w => {
-    const matched = dictionMatchedSet.has(normalizeText(w));
-    return `<span class="inline-block mx-1 px-1.5 py-0.5 rounded-lg transition-colors" style="background:${matched ? 'rgba(16,185,129,0.25)' : 'transparent'}; color:${matched ? '#34d399' : '#ffffff'};">${escapeHtml(w)}</span>`;
+  const html = words.map((w, idx) => {
+    const matched = dictionMatchedIndices.has(idx);
+    const isNext = !matched && idx === dictionCursor;
+    const bg = matched ? 'rgba(16,185,129,0.25)' : isNext ? 'rgba(56,189,248,0.18)' : 'transparent';
+    const color = matched ? '#34d399' : isNext ? '#38bdf8' : '#e2e8f0';
+    const border = isNext ? 'border-bottom: 2px solid #38bdf8;' : '';
+    return `<span class="inline-block mx-1 px-1.5 py-0.5 rounded-lg transition-colors" style="background:${bg}; color:${color}; ${border}">${escapeHtml(w)}</span>`;
   }).join(' ');
   document.getElementById('diction-words').innerHTML = html;
-  const pct = Math.round((dictionMatchedSet.size / new Set(words.map(normalizeText)).size) * 100);
-  document.getElementById('diction-score').textContent = `Claridad: ${Math.min(100, pct)}%`;
+  const pct = Math.round((dictionMatchedIndices.size / Math.max(1, words.length)) * 100);
+  document.getElementById('diction-score').textContent = pct >= 100 ? '¡Completado 100%! ★' : `Claridad: ${Math.min(100, pct)}%`;
 }
 
 function nextTwister() {
   twisterIdx = (twisterIdx + 1) % TWISTERS.length;
-  dictionMatchedSet = new Set();
+  dictionMatchedIndices = new Set();
+  dictionCursor = 0;
   renderTwister();
   if (dictionRunning) { stopDictionAsr(); startDictionAsr(); }
 }
@@ -2504,7 +2536,8 @@ function startDictionAsr() {
     document.getElementById('diction-heard').textContent = 'Web Speech API requiere Chrome o Edge';
     return;
   }
-  dictionMatchedSet = new Set();
+  dictionMatchedIndices = new Set();
+  dictionCursor = 0;
   renderTwister();
   dictionAsr = new SpeechRec();
   dictionAsr.continuous = true;
@@ -2515,7 +2548,7 @@ function startDictionAsr() {
     for (let i = 0; i < ev.results.length; i++) txt += ' ' + ev.results[i][0].transcript;
     txt = txt.trim();
     document.getElementById('diction-heard').textContent = txt || '...';
-    normalizeText(txt).split(' ').forEach(tok => { if (tok) dictionMatchedSet.add(tok); });
+    matchTwisterSequence(txt);
     renderTwister();
   };
   dictionAsr.onend = () => { if (dictionRunning) { try { dictionAsr.start(); } catch (_) {} } };
