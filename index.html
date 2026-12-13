@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOCAL STAGE — MVP Motor de Karaoke (Estilo Rock Band)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #090b14;
+      --card: #121628;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+      --primary: #06b6d4;
+      --primary-foreground: #060913;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    .stage-shadow {
+      box-shadow: 0 0 42px rgba(56, 189, 248, 0.14), 0 0 70px rgba(236, 72, 153, 0.10);
+    }
+    .no-select { user-select: none; -webkit-user-select: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-base shrink-0"
+             style="background: linear-gradient(135deg, #06b6d4, #8b5cf6, #ec4899); color: #ffffff;">
+          RB
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg font-bold tracking-tight">VOCAL STAGE · MVP Karaoke</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+              10 Canciones (5 ES · 5 EN)
+            </span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">
+            Motor estilo Rock Band Vocals · Guía visual Sube/Baja/Mantén · 3 Scores en vivo
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex items-center gap-1 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-x-auto max-w-full">
+        <button id="nav-play" onclick="setTab('play')"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]">
+          Escenario Karaoke
+        </button>
+        <button id="nav-catalog" onclick="setTab('catalog')"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          Catálogo (10)
+        </button>
+        <button id="nav-custom" onclick="setTab('custom')"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          Cargar MP3 + .LRC
+        </button>
+      </nav>
+    </header>
+
+    <!-- ===================== TAB 1: PLAYABLE KARAOKE STAGE ===================== -->
+    <section id="tab-play" class="space-y-3">
+
+      <!-- Control Strip -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <select id="song-dropdown" onchange="loadSongById(this.value)"
+            class="text-xs font-semibold px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] max-w-full">
+          </select>
+
+          <!-- Transpose -->
+          <div class="flex items-center gap-1 px-2 py-1 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
+            <span class="text-[var(--muted-foreground)]">Tono:</span>
+            <button onclick="changeTranspose(-1)" class="px-1.5 py-0.5 rounded hover:bg-[var(--card)] font-bold">−</button>
+            <span id="transpose-val" class="font-mono font-bold w-6 text-center">0</span>
+            <button onclick="changeTranspose(1)" class="px-1.5 py-0.5 rounded hover:bg-[var(--card)] font-bold">+</button>
+          </div>
+
+          <!-- Guide Vocal Volume -->
+          <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+            Guía vocal
+            <input id="guide-vol" type="range" min="0" max="100" value="65" class="w-16 accent-[var(--primary)]" />
+          </label>
+
+          <!-- Difficulty -->
+          <select id="diff-select" class="text-xs px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="1.6">Casual (±1.6 st)</option>
+            <option value="1.1" selected>Normal (±1.1 st)</option>
+            <option value="0.65">Pro (±0.65 st)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] cursor-pointer">
+            <input id="demo-voice" type="checkbox" class="accent-[var(--primary)]" />
+            Simular voz
+          </label>
+
+          <button id="btn-mic" onclick="toggleMic()"
+            class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors flex items-center gap-1.5 cursor-pointer">
+            <span id="mic-dot" class="w-2 h-2 rounded-full bg-[var(--muted-foreground)]"></span>
+            <span id="mic-text">Activar Mic</span>
+          </button>
+
+          <button id="btn-play" onclick="togglePlay()"
+            class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
+            style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: #ffffff;">
+            ▶ Cantar
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 LIVE SCORES STRIP (Rock Band Style) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <!-- Score 1: Afinación (Pitch) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold" style="color: #38bdf8;">1. Afinación (Pitch)</span>
+            <span id="score-pitch-pct" class="font-mono font-black text-sm">0%</span>
+          </div>
+          <div class="h-2.5 rounded-full overflow-hidden bg-[var(--background)] border border-[var(--border)]">
+            <div id="bar-pitch" class="h-full rounded-full transition-all duration-150" style="width: 0%; background: linear-gradient(90deg, #06b6d4, #38bdf8);"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>Tu nota: <strong id="hud-my-note" class="font-mono text-[var(--foreground)]">--</strong></span>
+            <span>Meta: <strong id="hud-target-note" class="font-mono text-[var(--foreground)]">--</strong></span>
+          </div>
+        </div>
+
+        <!-- Score 2: Estabilidad / Timbre (Hold) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold" style="color: #f472b6;">2. Timbre y Sostenido</span>
+            <span id="score-timbre-pct" class="font-mono font-black text-sm">0%</span>
+          </div>
+          <div class="h-2.5 rounded-full overflow-hidden bg-[var(--background)] border border-[var(--border)]">
+            <div id="bar-timbre" class="h-full rounded-full transition-all duration-150" style="width: 0%; background: linear-gradient(90deg, #ec4899, #a855f7);"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>Estabilidad: <strong id="hud-stability" class="text-[var(--foreground)]">--</strong></span>
+            <span>Guía: <strong id="hud-guide-cue" class="font-bold text-[var(--foreground)]">ESPERANDO</strong></span>
+          </div>
+        </div>
+
+        <!-- Score 3: Puntaje Total + Combo Rock Band -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold" style="color: #facc15;">3. Puntaje y Combo</span>
+            <span id="hud-mult" class="px-2 py-0.5 rounded-full font-mono font-black text-xs" style="background: rgba(250,204,21,0.18); color: #eab308;">x1</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span id="hud-total-score" class="text-2xl font-black font-mono tabular-nums tracking-tight">000000</span>
+            <span id="hud-phrase-rating" class="text-xs font-bold text-[var(--muted-foreground)]">Frase 0/0</span>
+          </div>
+          <div class="h-1.5 rounded-full overflow-hidden bg-[var(--background)]">
+            <div id="bar-progress" class="h-full rounded-full transition-all duration-150" style="width: 0%; background: linear-gradient(90deg, #facc15, #f97316);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROCK BAND VOCAL HIGHWAY CANVAS -->
+      <div class="relative rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow" style="background: #080914;">
+        <!-- Top Highway Info Bar -->
+        <div class="flex items-center justify-between px-4 py-2 border-b text-xs" style="border-color: rgba(255,255,255,0.09); background: rgba(8,9,20,0.9);">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="stage-song-lang" class="px-2 py-0.5 rounded font-bold" style="background: rgba(56,189,248,0.18); color: #38bdf8;">ES</span>
+            <span id="stage-song-title" class="font-bold truncate" style="color: #ffffff;">Cielito Lindo</span>
+            <span id="stage-song-meta" class="hidden sm:inline" style="color: #94a3b8;">Tradicional Mexicana · 114 BPM</span>
+          </div>
+          <div id="stage-time" class="font-mono tabular-nums" style="color: #cbd5e1;">0:00 / 0:30</div>
+        </div>
+
+        <!-- Main Highway Canvas -->
+        <div class="relative w-full">
+          <canvas id="highway-canvas" class="w-full block" style="height: 310px;"></canvas>
+
+          <!-- Phrase Rating Popup -->
+          <div id="phrase-popup"
+               class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs font-black tracking-widest uppercase transition-all duration-200 opacity-0"
+               style="background: #10b981; color: #ffffff;">
+            ¡IMPECABLE!
+          </div>
+
+          <!-- Song Finished Summary Modal -->
+          <div id="end-modal" class="hidden absolute inset-0 flex items-center justify-center p-4"
+               style="background: rgba(8,9,20,0.92); backdrop-filter: blur(8px);">
+            <div class="max-w-md w-full rounded-2xl p-5 text-center space-y-3.5 border"
+                 style="background: #121428; border-color: rgba(56,189,248,0.4);">
+              <div class="text-xs uppercase tracking-widest font-bold" style="color: #38bdf8;">Resultado Vocal</div>
+              <div id="end-stars" class="text-3xl tracking-widest" style="color: #facc15;">★★★★★</div>
+              <div id="end-song-name" class="text-base font-bold" style="color: #ffffff;">Cielito Lindo</div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-xl p-2.5" style="background: rgba(255,255,255,0.05);">
+                  <div class="text-xs" style="color: #38bdf8;">Afinación</div>
+                  <div id="end-pitch" class="text-lg font-black font-mono" style="color: #ffffff;">0%</div>
+                </div>
+                <div class="rounded-xl p-2.5" style="background: rgba(255,255,255,0.05);">
+                  <div class="text-xs" style="color: #f472b6;">Timbre</div>
+                  <div id="end-timbre" class="text-lg font-black font-mono" style="color: #ffffff;">0%</div>
+                </div>
+                <div class="rounded-xl p-2.5" style="background: rgba(255,255,255,0.05);">
+                  <div class="text-xs" style="color: #facc15;">Puntaje</div>
+                  <div id="end-score" class="text-lg font-black font-mono" style="color: #ffffff;">0</div>
+                </div>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button onclick="restartCurrentSong()"
+                  class="flex-1 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
+                  style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: #ffffff;">
+                  ↻ Repetir
+                </button>
+                <button onclick="nextSong()"
+                  class="flex-1 py-2.5 rounded-xl text-xs font-bold cursor-pointer border"
+                  style="border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #ffffff;">
+                  Siguiente Canción →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Synced Lyrics Strip (Rock Band Style) -->
+        <div class="px-4 py-3.5 text-center border-t space-y-1" style="border-color: rgba(255,255,255,0.09); background: linear-gradient(180deg, #0e1022, #070812);">
+          <div id="lyric-main" class="text-lg sm:text-2xl font-extrabold tracking-tight min-h-[32px]" style="color: #ffffff;">
+            Elige una canción y presiona "▶ Cantar"
+          </div>
+          <div id="lyric-upcoming" class="text-xs min-h-[18px]" style="color: #94a3b8;">
+            Activa tu micrófono para ver tu línea de voz subir, bajar y brillar en tono (o usa "Simular voz")
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Lyrics Quick View (collapsible for family singing) -->
+      <details class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 text-xs">
+        <summary class="font-bold cursor-pointer select-none">Ver letra completa de la canción actual</summary>
+        <div id="full-lyrics-box" class="mt-2.5 pt-2.5 border-t border-[var(--border)] space-y-1 text-[var(--muted-foreground)] leading-relaxed"></div>
+      </details>
+    </section>
+
+    <!-- ===================== TAB 2: 10 OPEN-LICENSE SONGS CATALOG ===================== -->
+    <section id="tab-catalog" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">Catálogo MVP — 10 Canciones de Dominio Público / Licencia Abierta</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">5 en Español + 5 en Inglés · Con melodía MIDI nota por nota, letras completas y acompañamiento.</p>
+        </div>
+        <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          <button onclick="filterCatalog('ALL')" id="flt-ALL" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Todas (10)</button>
+          <button onclick="filterCatalog('ES')" id="flt-ES" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">Español (5)</button>
+          <button onclick="filterCatalog('EN')" id="flt-EN" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]">Inglés (5)</button>
+        </div>
+      </div>
+      <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ===================== TAB 3: LOCAL MP3 + LRC LOADER ===================== -->
+    <section id="tab-custom" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold">Cargar tu propia canción local (MP3/WAV + Letras .LRC)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Todo corre 100% local en tu navegador (no se sube nada a internet). Ideal para probar pistas karaoke que compres o tengas localmente con el monitor de afinación y letras sincronizadas.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block p-3.5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+            <div class="text-xs font-bold">1. Archivo de Audio (.mp3 / .wav / .ogg)</div>
+            <div id="custom-audio-name" class="text-xs text-[var(--muted-foreground)] mt-1">Ningún archivo seleccionado</div>
+            <input id="custom-audio-input" type="file" accept="audio/*" class="hidden" onchange="handleCustomAudio(event)" />
+          </label>
+
+          <label class="block p-3.5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+            <div class="text-xs font-bold">2. Letras sincronizadas (.lrc o .txt)</div>
+            <div id="custom-lrc-name" class="text-xs text-[var(--muted-foreground)] mt-1">Opcional — formato [mm:ss.xx] Letra</div>
+            <input id="custom-lrc-input" type="file" accept=".lrc,.txt" class="hidden" onchange="handleCustomLrc(event)" />
+          </label>
+        </div>
+
+        <div id="custom-player-box" class="hidden rounded-xl p-3 bg-[var(--background)] border border-[var(--border)] space-y-3">
+          <audio id="custom-audio-el" controls class="w-full"></audio>
+          <div class="text-center py-2">
+            <div id="custom-lyric-now" class="text-lg font-extrabold">--</div>
+            <div id="custom-lyric-next" class="text-xs text-[var(--muted-foreground)] mt-0.5">--</div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] border-t border-[var(--border)] pt-2">
+            <span>Monitor vocal en vivo: <strong id="custom-live-note" class="font-mono text-[var(--foreground)]">--</strong></span>
+            <span>Activa el micrófono en la pestaña Escenario para ver tu nota aquí también.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+/* ============================================================================
+   VOCAL STAGE — Rock Band Vocals Style Karaoke Engine (MVP)
+   10 Public Domain Songs (5 Spanish + 5 English) with:
+   - Real musical Web Audio backing tracks (style-specific chords, bass, drums)
+   - Accurate note-by-note MIDI vocal melody tubes + synced lyrics
+   - Real-time Mic Pitch Detection (Autocorrelation + octave tolerance + smoothing)
+   - Real-time Pitch Direction Guide (SUBE / BAJA / EN TONO / MANTÉN)
+   - 3 Live Scores: Pitch Accuracy, Timbre/Hold Stability, Rock Band Combo Score
+   ============================================================================ */
+
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+function freqToMidi(f) { return 69 + 12 * Math.log2(f / 440); }
+function midiToName(m) {
+  const r = Math.round(m);
+  return NOTE_NAMES[((r % 12) + 12) % 12] + (Math.floor(r / 12) - 1);
+}
+
+// Helper to build clean phrase/note timeline from compact notation
+// phrases: [ { text, notes: [ [durBeats, midi, syllable], ... ] }, ... ]
+function buildSongTimeline(song) {
+  let cursor = 2; // 2-beat count-in
+  const notes = [];
+  const phrases = [];
+  let minMidi = 99, maxMidi = 0;
+
+  song.phrases.forEach((ph, pIdx) => {
+    const pStart = cursor;
+    const pNotes = [];
+    ph.notes.forEach(([dur, midi, syl]) => {
+      if (midi > 0) {
+        const n = { start: cursor, dur, midi, syl: syl || '', phraseIdx: pIdx };
+        notes.push(n);
+        pNotes.push(n);
+        if (midi < minMidi) minMidi = midi;
+        if (midi > maxMidi) maxMidi = midi;
+      }
+      cursor += dur;
+    });
+    phrases.push({
+      idx: pIdx,
+      text: ph.text,
+      start: pStart,
+      end: cursor,
+      notes: pNotes,
+      ticksTotal: 0,
+      ticksHit: 0,
+      scored: false
+    });
+    cursor += (ph.gap ?? 0.5);
+  });
+
+  song.notes = notes;
+  song.timelinePhrases = phrases;
+  song.totalBeats = cursor + 2;
+  song.minMidi = Math.max(48, minMidi - 3);
+  song.maxMidi = Math.min(84, maxMidi + 3);
+  return song;
+}
+
+// ===================== 10 PUBLIC DOMAIN SONGS (5 ES + 5 EN) =====================
+const RAW_SONGS = [
+  // 1. ES — Cielito Lindo
+  {
+    id: 'cielito_lindo',
+    lang: 'ES',
+    title: 'Cielito Lindo',
+    artist: 'Tradicional Mexicana (1882)',
+    genre: 'Vals Ranchero',
+    style: 'waltz',
+    bpm: 118,
+    difficulty: 'Fácil',
+    chords: [[60,64,67], [60,64,67], [62,65,69], [55,59,62]],
+    bass: [48, 55, 48, 55, 50, 55, 43, 55],
+    phrases: [
+      { text: 'De la Sierra Morena, Cielito Lindo, vienen bajando', notes: [
+        [1,64,'De'],[0.5,64,'la'],[1,67,'Sie-'],[0.5,64,'rra'],[1,62,'Mo-'],[1,60,'re-'],[1,62,'na,'],
+        [0.5,64,'Cie-'],[0.5,64,'li-'],[1,67,'to'],[1,64,'Lin-'],[1,62,'do,'],[1,60,'vie-'],[0.5,62,'nen'],[1,64,'ba-'],[1.5,62,'jan-do']
+      ]},
+      { text: 'Un par de ojitos negros, Cielito Lindo, de contrabando', notes: [
+        [1,62,'Un'],[0.5,62,'par'],[1,65,'de o-'],[0.5,62,'ji-'],[1,60,'tos'],[1,59,'ne-'],[1,60,'gros,'],
+        [0.5,62,'Cie-'],[0.5,62,'li-'],[1,65,'to'],[1,62,'Lin-'],[1,60,'do,'],[1,59,'de'],[0.5,60,'con-'],[1,62,'tra-'],[1.5,60,'ban-do']
+      ]},
+      { text: '¡Ay, ay, ay, ay! Canta y no llores', notes: [
+        [2.5,72,'¡Ay,'],[1,71,'ay,'],[1,69,'ay,'],[2,67,'ay!'],
+        [1,69,'Can-'],[0.5,69,'ta y'],[1,67,'no'],[2.5,65,'llo-res']
+      ]},
+      { text: 'Porque cantando se alegran, Cielito Lindo, los corazones', notes: [
+        [0.5,65,'Por-'],[0.5,65,'que'],[1,69,'can-'],[1,67,'tan-'],[1,65,'do'],[0.5,64,'se a-'],[1,62,'le-'],[1,64,'gran,'],
+        [0.5,65,'Cie-'],[0.5,65,'li-'],[1,67,'to'],[1,64,'Lin-'],[1,62,'do,'],[0.5,59,'los'],[1,60,'co-'],[1,62,'ra-'],[2,60,'zo-nes']
+      ]}
+    ]
+  },
+
+  // 2. ES — La Bamba
+  {
+    id: 'la_bamba',
+    lang: 'ES',
+    title: 'La Bamba',
+    artist: 'Son Jarocho Tradicional',
+    genre: 'Son / Rock Fiesta',
+    style: 'rock',
+    bpm: 132,
+    difficulty: 'Media',
+    chords: [[60,64,67], [65,69,72], [67,71,74], [65,69,72]],
+    bass: [48, 52, 53, 55, 55, 53, 52, 50],
+    phrases: [
+      { text: 'Para bailar la bamba, para bailar la bamba', notes: [
+        [0.5,60,'Pa-'],[0.5,62,'ra'],[1,64,'bai-'],[1,67,'lar'],[0.5,65,'la'],[1.5,64,'bam-ba,'],
+        [0.5,60,'pa-'],[0.5,62,'ra'],[1,64,'bai-'],[1,67,'lar'],[0.5,65,'la'],[1.5,64,'bam-ba']
+      ]},
+      { text: 'Se necesita una poca de gracia', notes: [
+        [0.5,64,'Se'],[0.5,65,'ne-'],[0.5,67,'ce-'],[1,69,'si-'],[1,67,'ta u-'],[0.5,65,'na'],[1,64,'po-'],[0.5,62,'ca'],[0.5,64,'de'],[2,62,'gra-cia']
+      ]},
+      { text: 'Una poca de gracia para mí, para ti, ¡y arriba y arriba!', notes: [
+        [0.5,60,'U-'],[0.5,62,'na'],[1,64,'po-'],[0.5,65,'ca'],[0.5,64,'de'],[1,62,'gra-cia'],
+        [0.5,64,'pa-'],[0.5,65,'ra'],[1,67,'mí,'],[0.5,65,'pa-'],[0.5,64,'ra'],[1,62,'ti,'],
+        [0.5,64,'y a-'],[1,67,'rri-ba'],[0.5,65,'y a-'],[1.5,64,'rri-ba!']
+      ]},
+      { text: '¡Y arriba y arriba, por ti seré, por ti seré, por ti seré!', notes: [
+        [0.5,67,'Y a-'],[1,69,'rri-ba'],[0.5,67,'y a-'],[1.5,65,'rri-ba,'],
+        [0.5,64,'por'],[0.5,65,'ti'],[1,67,'se-ré,'],[0.5,65,'por'],[0.5,64,'ti'],[1,62,'se-ré,'],[0.5,62,'por'],[0.5,64,'ti'],[2,60,'se-ré!']
+      ]},
+      { text: 'Yo no soy marinero, yo no soy marinero, soy capitán, soy capitán', notes: [
+        [0.5,64,'Yo'],[0.5,64,'no'],[0.5,64,'soy'],[1,67,'ma-ri-'],[1,65,'ne-'],[1,64,'ro,'],
+        [0.5,64,'yo'],[0.5,64,'no'],[0.5,64,'soy'],[1,67,'ma-ri-'],[1,65,'ne-'],[1,64,'ro,'],
+        [0.5,62,'soy'],[1,64,'ca-pi-'],[1.5,67,'tán,'],[0.5,65,'soy'],[1,64,'ca-pi-'],[2,60,'tán']
+      ]}
+    ]
+  },
+
+  // 3. ES — La Llorona
+  {
+    id: 'la_llorona',
+    lang: 'ES',
+    title: 'La Llorona',
+    artist: 'Tradicional Oaxaqueña',
+    genre: 'Vals Folk Dramático',
+    style: 'waltz',
+    bpm: 102,
+    difficulty: 'Media',
+    chords: [[57,60,64], [62,65,69], [57,60,64], [52,56,59]],
+    bass: [45, 52, 50, 57, 45, 52, 40, 47],
+    phrases: [
+      { text: 'Todos me dicen el negro, Llorona, negro pero cariñoso', notes: [
+        [1,64,'To-'],[0.5,64,'dos'],[1,69,'me'],[0.5,69,'di-'],[1,71,'cen'],[0.5,72,'el'],[1.5,71,'ne-gro,'],
+        [1,69,'Llo-'],[1.5,67,'ro-na,'],[1,64,'ne-'],[0.5,65,'gro'],[1,64,'pe-'],[0.5,62,'ro'],[1,60,'ca-ri-'],[2,59,'ño-so']
+      ]},
+      { text: 'Yo soy como el chile verde, Llorona, picante pero sabroso', notes: [
+        [1,64,'Yo'],[0.5,64,'soy'],[1,69,'co-'],[0.5,69,'mo el'],[1,71,'chi-'],[0.5,72,'le'],[1.5,71,'ver-de,'],
+        [1,69,'Llo-'],[1.5,67,'ro-na,'],[1,64,'pi-'],[0.5,65,'can-'],[1,64,'te'],[0.5,62,'pe-'],[1,60,'ro sa-'],[2,57,'bro-so']
+      ]},
+      { text: '¡Ay de mí, Llorona, Llorona, Llorona de azul celeste!', notes: [
+        [1.5,72,'¡Ay'],[0.5,71,'de'],[2,69,'mí,'],[1,71,'Llo-'],[2,69,'ro-na,'],
+        [1,67,'Llo-'],[1.5,64,'ro-na,'],[0.5,64,'Llo-'],[1,67,'ro-na'],[0.5,65,'de a-'],[1,64,'zul'],[1,62,'ce-'],[2,59,'les-te!']
+      ]},
+      { text: 'Y aunque la vida me cueste, Llorona, no dejaré de quererte', notes: [
+        [0.5,64,'Y aun-'],[0.5,64,'que'],[1,69,'la'],[1,71,'vi-'],[0.5,72,'da'],[1,71,'me'],[1.5,69,'cues-te,'],
+        [1,67,'Llo-'],[1.5,64,'ro-na,'],[1,65,'no'],[0.5,64,'de-'],[1,62,'ja-ré'],[0.5,60,'de'],[1,59,'que-'],[2.5,57,'rer-te']
+      ]}
+    ]
+  },
+
+  // 4. ES — Las Mañanitas
+  {
+    id: 'las_mananitas',
+    lang: 'ES',
+    title: 'Las Mañanitas',
+    artist: 'Tradicional Mexicana',
+    genre: 'Serenata Clásica',
+    style: 'waltz',
+    bpm: 112,
+    difficulty: 'Fácil',
+    chords: [[62,66,69], [62,66,69], [69,73,76], [62,66,69]],
+    bass: [50, 57, 50, 57, 45, 52, 50, 57],
+    phrases: [
+      { text: 'Estas son las mañanitas que cantaba el rey David', notes: [
+        [1,62,'Es-'],[0.5,62,'tas'],[1,66,'son'],[0.5,66,'las'],[1,69,'ma-'],[1,66,'ña-'],[1,69,'ni-'],[1,66,'tas'],
+        [0.5,62,'que'],[1,66,'can-'],[1,69,'ta-'],[0.5,71,'ba el'],[1,69,'rey'],[1,67,'Da-'],[2,64,'vid']
+      ]},
+      { text: 'Hoy por ser día de tu santo te las cantamos aquí', notes: [
+        [1,64,'Hoy'],[0.5,64,'por'],[1,67,'ser'],[0.5,67,'dí-'],[1,71,'a'],[1,69,'de'],[1,67,'tu'],[1,64,'san-to'],
+        [0.5,64,'te'],[1,67,'las'],[1,69,'can-'],[0.5,67,'ta-'],[1,66,'mos'],[1,64,'a-'],[2,62,'quí']
+      ]},
+      { text: 'Despierta, mi bien, despierta, mira que ya amaneció', notes: [
+        [1,69,'Des-'],[1.5,71,'pier-ta,'],[0.5,69,'mi'],[1,67,'bien,'],[1,66,'des-'],[2,64,'pier-ta,'],
+        [1,66,'mi-'],[0.5,67,'ra'],[1,69,'que'],[1,71,'ya a-'],[1,69,'ma-'],[1,67,'ne-'],[2,66,'ció']
+      ]},
+      { text: 'Ya los pajaritos cantan, la luna ya se metió', notes: [
+        [1,69,'Ya'],[0.5,69,'los'],[1,71,'pa-'],[0.5,71,'ja-'],[1,69,'ri-'],[1,67,'tos'],[1.5,66,'can-tan,'],
+        [1,64,'la'],[1,67,'lu-'],[1,66,'na'],[1,64,'ya'],[1,61,'se'],[2.5,62,'me-tió']
+      ]}
+    ]
+  },
+
+  // 5. ES — La Cucaracha
+  {
+    id: 'la_cucaracha',
+    lang: 'ES',
+    title: 'La Cucaracha',
+    artist: 'Tradicional Mexicana',
+    genre: 'Folklore Movido',
+    style: 'rock',
+    bpm: 128,
+    difficulty: 'Fácil',
+    chords: [[60,64,67], [60,64,67], [67,71,74], [60,64,67]],
+    bass: [48, 55, 48, 55, 43, 50, 48, 55],
+    phrases: [
+      { text: 'La cucaracha, la cucaracha, ya no puede caminar', notes: [
+        [0.5,60,'La'],[0.5,60,'cu-'],[0.5,60,'ca-'],[1.5,65,'ra-'],[1,69,'cha,'],
+        [0.5,60,'la'],[0.5,60,'cu-'],[0.5,60,'ca-'],[1.5,65,'ra-'],[1.5,69,'cha,'],
+        [0.5,65,'ya'],[0.5,65,'no'],[0.5,64,'pue-'],[0.5,64,'de'],[0.5,62,'ca-'],[0.5,62,'mi-'],[2,60,'nar']
+      ]},
+      { text: 'Porque no tiene, porque le faltan las dos patitas de atrás', notes: [
+        [0.5,60,'Por-'],[0.5,60,'que'],[0.5,60,'no'],[1.5,64,'tie-'],[1,67,'ne,'],
+        [0.5,60,'por-'],[0.5,60,'que'],[0.5,60,'le'],[1.5,64,'fal-'],[1.5,67,'tan'],
+        [0.5,67,'las'],[0.5,69,'dos'],[0.5,67,'pa-'],[0.5,65,'ti-'],[0.5,64,'tas'],[0.5,62,'de a-'],[2,60,'trás']
+      ]},
+      { text: 'Una vez la cucaracha se metió en un hormiguero', notes: [
+        [0.5,65,'U-'],[0.5,65,'na'],[1,69,'vez'],[0.5,69,'la'],[1,67,'cu-ca-'],[1.5,65,'ra-cha'],
+        [0.5,64,'se'],[0.5,64,'me-'],[1,67,'tió en'],[0.5,67,'un'],[1,65,'hor-mi-'],[2,64,'gue-ro']
+      ]},
+      { text: '¡La cucaracha, la cucaracha, ya empezó a bailar!', notes: [
+        [0.5,60,'¡La'],[0.5,60,'cu-'],[0.5,60,'ca-'],[1.5,65,'ra-'],[1,69,'cha,'],
+        [0.5,60,'la'],[0.5,60,'cu-'],[0.5,60,'ca-'],[1.5,65,'ra-'],[1.5,69,'cha,'],
+        [0.5,67,'ya em-'],[1,65,'pe-zó'],[0.5,64,'a'],[1,62,'bai-'],[2,60,'lar!']
+      ]}
+    ]
+  },
+
+  // 6. EN — The House of the Rising Sun
+  {
+    id: 'rising_sun',
+    lang: 'EN',
+    title: 'House of the Rising Sun',
+    artist: 'Traditional Folk Rock',
+    genre: 'Classic Rock Ballad',
+    style: 'rock68',
+    bpm: 108,
+    difficulty: 'Media',
+    chords: [[57,60,64], [60,64,67], [62,66,69], [65,69,72]],
+    bass: [45, 48, 50, 53, 45, 48, 40, 40],
+    phrases: [
+      { text: 'There is a house in New Orleans', notes: [
+        [1,57,'There'],[1.5,57,'is'],[0.5,59,'a'],[1.5,60,'house'],[0.5,62,'in'],[1.5,64,'New'],[2.5,69,'Or-leans']
+      ]},
+      { text: 'They call the Rising Sun', notes: [
+        [1,67,'They'],[1.5,64,'call'],[0.5,60,'the'],[1.5,64,'Ri-'],[1,62,'sing'],[2.5,60,'Sun']
+      ]},
+      { text: 'And it has been the ruin of many a poor boy', notes: [
+        [0.5,64,'And'],[0.5,64,'it'],[1,69,'has'],[1,69,'been'],[0.5,69,'the'],[1.5,67,'ru-in'],
+        [0.5,64,'of'],[1,64,'ma-'],[0.5,62,'ny a'],[1,60,'poor'],[2,59,'boy']
+      ]},
+      { text: 'And God, I know I am one', notes: [
+        [1,59,'And'],[1.5,64,'God,'],[0.5,62,'I'],[1.5,60,'know'],[1,59,'I'],[1,57,'am'],[3,57,'one']
+      ]}
+    ]
+  },
+
+  // 7. EN — When the Saints Go Marching In
+  {
+    id: 'saints_marching',
+    lang: 'EN',
+    title: 'When the Saints Go Marching In',
+    artist: 'Traditional Jazz / Gospel',
+    genre: 'Upbeat Swing Rock',
+    style: 'rock',
+    bpm: 130,
+    difficulty: 'Fácil',
+    chords: [[60,64,67], [60,64,67], [67,71,74], [60,64,67]],
+    bass: [48, 52, 55, 52, 48, 52, 55, 50],
+    phrases: [
+      { text: 'Oh, when the saints go marching in', notes: [
+        [1,60,'Oh,'],[1,64,'when'],[1,65,'the'],[2.5,67,'saints'],
+        [1,60,'go'],[1,64,'mar-'],[1,65,'ching'],[2.5,67,'in']
+      ]},
+      { text: 'Oh, when the saints go marching in', notes: [
+        [1,60,'Oh,'],[1,64,'when'],[1,65,'the'],[1.5,67,'saints'],
+        [1.5,64,'go'],[1.5,60,'mar-'],[1.5,64,'ching'],[2.5,62,'in']
+      ]},
+      { text: 'Oh Lord, I want to be in that number', notes: [
+        [1,64,'Oh'],[1,64,'Lord,'],[1,62,'I'],[2,60,'want'],
+        [1,60,'to'],[1.5,64,'be'],[1,67,'in'],[1,67,'that'],[2.5,65,'num-ber']
+      ]},
+      { text: 'When the saints go marching in!', notes: [
+        [1,64,'When'],[1,65,'the'],[1.5,67,'saints'],[1.5,64,'go'],[1.5,62,'mar-'],[1.5,62,'ching'],[3,60,'in!']
+      ]}
+    ]
+  },
+
+  // 8. EN — Amazing Grace
+  {
+    id: 'amazing_grace',
+    lang: 'EN',
+    title: 'Amazing Grace',
+    artist: 'Traditional Classic (1779)',
+    genre: 'Soul / Vocal Showcase',
+    style: 'waltz',
+    bpm: 94,
+    difficulty: 'Media',
+    chords: [[60,64,67], [65,69,72], [60,64,67], [67,71,74]],
+    bass: [48, 55, 53, 60, 48, 55, 43, 50],
+    phrases: [
+      { text: 'Amazing grace, how sweet the sound', notes: [
+        [1,60,'A-'],[2,65,'ma-'],[0.5,69,'zing'],[0.5,65,''],[2,69,'grace,'],
+        [1,67,'how'],[2,65,'sweet'],[1,62,'the'],[2.5,60,'sound']
+      ]},
+      { text: 'That saved a wretch like me', notes: [
+        [1,60,'That'],[2,65,'saved'],[0.5,69,'a'],[0.5,65,''],[2,69,'wretch'],
+        [1,67,'like'],[3.5,72,'me']
+      ]},
+      { text: 'I once was lost, but now am found', notes: [
+        [1,69,'I'],[2,72,'once'],[0.5,69,'was'],[0.5,72,''],[2,69,'lost,'],
+        [1,65,'but'],[2,60,'now'],[1,62,'am'],[2.5,65,'found']
+      ]},
+      { text: 'Was blind, but now I see', notes: [
+        [1,60,'Was'],[2,65,'blind,'],[0.5,69,'but'],[0.5,65,''],[2,69,'now'],
+        [1,67,'I'],[3.5,65,'see']
+      ]}
+    ]
+  },
+
+  // 9. EN — Scarborough Fair
+  {
+    id: 'scarborough_fair',
+    lang: 'EN',
+    title: 'Scarborough Fair',
+    artist: 'Traditional English Ballad',
+    genre: 'Acoustic Folk',
+    style: 'waltz',
+    bpm: 104,
+    difficulty: 'Media',
+    chords: [[62,65,69], [60,64,67], [62,65,69], [65,69,72]],
+    bass: [50, 57, 48, 55, 50, 57, 53, 57],
+    phrases: [
+      { text: 'Are you going to Scarborough Fair?', notes: [
+        [1.5,62,'Are'],[1.5,62,'you'],[1.5,69,'go-'],[1.5,69,'ing'],[1,64,'to'],[1,65,'Scar-'],[1,64,'bo-'],[2.5,62,'rough Fair?']
+      ]},
+      { text: 'Parsley, sage, rosemary and thyme', notes: [
+        [1,69,'Par-'],[1,72,'sley,'],[2,74,'sage,'],[1,72,'rose-'],[1,69,'ma-'],[1,71,'ry'],[1,67,'and'],[2.5,69,'thyme']
+      ]},
+      { text: 'Remember me to one who lives there', notes: [
+        [1,74,'Re-'],[1.5,74,'mem-'],[1,74,'ber'],[1.5,72,'me'],[1,69,'to'],[1,69,'one'],[1,67,'who'],[1,64,'lives'],[2.5,60,'there']
+      ]},
+      { text: 'She once was a true love of mine', notes: [
+        [1.5,62,'She'],[1.5,69,'once'],[1,67,'was'],[1,65,'a'],[1.5,64,'true'],[1,62,'love'],[1,60,'of'],[3,62,'mine']
+      ]}
+    ]
+  },
+
+  // 10. EN — Auld Lang Syne
+  {
+    id: 'auld_lang_syne',
+    lang: 'EN',
+    title: 'Auld Lang Syne',
+    artist: 'Traditional Scottish (1788)',
+    genre: 'Anthem Chorus',
+    style: 'rock',
+    bpm: 112,
+    difficulty: 'Fácil',
+    chords: [[65,69,72], [60,64,67], [62,65,69], [58,62,65]],
+    bass: [53, 60, 48, 55, 50, 57, 46, 53],
+    phrases: [
+      { text: 'Should auld acquaintance be forgot', notes: [
+        [1,60,'Should'],[1.5,65,'auld'],[0.5,65,'ac-'],[1,65,'quain-'],[1,69,'tance'],[1.5,67,'be'],[0.5,65,'for-'],[2,67,'got']
+      ]},
+      { text: 'And never brought to mind?', notes: [
+        [1,69,'And'],[1.5,65,'ne-'],[0.5,65,'ver'],[1,69,'brought'],[1,72,'to'],[3,74,'mind?']
+      ]},
+      { text: 'For auld lang syne, my dear, for auld lang syne', notes: [
+        [1,74,'For'],[1.5,72,'auld'],[0.5,69,'lang'],[1,69,'syne,'],[1,65,'my'],[1.5,67,'dear,'],
+        [0.5,65,'for'],[1,67,'auld'],[1,69,'lang'],[2.5,65,'syne']
+      ]},
+      { text: 'We will take a cup of kindness yet, for auld lang syne', notes: [
+        [1,74,'We will'],[1.5,72,'take'],[0.5,69,'a'],[1,69,'cup'],[1,65,'of'],[1.5,67,'kind-'],[0.5,65,'ness'],[1,67,'yet,'],
+        [0.5,62,'for'],[1,60,'auld'],[1,65,'lang'],[3,65,'syne']
+      ]}
+    ]
+  }
+];
+
+const SONGS = RAW_SONGS.map(buildSongTimeline);
+
+// ===================== STATE =====================
+let currentSong = SONGS[0];
+let transpose = 0;
+let isPlaying = false;
+let audioCtx = null;
+let songStartTime = 0;
+let lastBeatScheduled = -1;
+let lastNoteScheduledIdx = -1;
+let rafId = null;
+
+// Mic / Pitch state
+let micActive = false;
+let micStream = null;
+let analyser = null;
+let micBuf = null;
+let smoothedMidi = null;
+let pitchHistory = []; // { beat, midi, onPitch }
+let stabilityWindow = []; // recent semitone errors for timbre/hold score
+
+// 3 Live Scores
+let pitchTicksTotal = 0;
+let pitchTicksHit = 0;
+let timbreTicksTotal = 0;
+let timbreTicksStable = 0;
+let totalScore = 0;
+let multiplier = 1;
+let streak = 0;
+let phrasesDone = 0;
+let popupTimeout = null;
+
+// Custom MP3 + LRC state
+let customLrcLines = [];
+
+// Canvas
+const canvas = document.getElementById('highway-canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+  canvas.height = Math.floor(310 * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('themechange', () => renderHighway(getBeat()));
+
+// ===================== UI TABS & CATALOG =====================
+function setTab(name) {
+  ['play', 'catalog', 'custom'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+    const btn = document.getElementById('nav-' + t);
+    btn.className = t === name
+      ? 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+  });
+  if (name === 'play') {
+    resizeCanvas();
+    renderHighway(getBeat());
+  }
+}
+
+function populateDropdown() {
+  const sel = document.getElementById('song-dropdown');
+  sel.innerHTML = SONGS.map(s =>
+    `<option value="${s.id}">[${s.lang}] ${s.title} — ${s.genre} (${s.bpm} BPM)</option>`
+  ).join('');
+}
+
+let catalogFilter = 'ALL';
+function filterCatalog(lang) {
+  catalogFilter = lang;
+  ['ALL', 'ES', 'EN'].forEach(k => {
+    const b = document.getElementById('flt-' + k);
+    b.className = k === lang
+      ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-[var(--muted-foreground)]';
+  });
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const grid = document.getElementById('catalog-grid');
+  const list = catalogFilter === 'ALL' ? SONGS : SONGS.filter(s => s.lang === catalogFilter);
+  grid.innerHTML = list.map(s => {
+    const isCurrent = s.id === currentSong.id;
+    const durSec = Math.round((s.totalBeats / s.bpm) * 60);
+    return `
+      <div class="bg-[var(--card)] border ${isCurrent ? 'border-[var(--primary)]' : 'border-[var(--border)]'} rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="min-w-0 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs px-2 py-0.5 rounded font-bold" style="background:${s.lang==='ES'?'rgba(236,72,153,0.16)':'rgba(56,189,248,0.16)'}; color:${s.lang==='ES'?'#ec4899':'#0ea5e9'};">${s.lang}</span>
+            <span class="text-sm font-bold truncate">${s.title}</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">${s.artist} · ${s.genre}</div>
+          <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+            <span>${s.bpm} BPM</span>·<span>${s.difficulty}</span>·<span>~${durSec}s</span>·<span>${s.timelinePhrases.length} frases</span>
+          </div>
+        </div>
+        <button onclick="loadSongById('${s.id}'); setTab('play'); startSong();"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 cursor-pointer"
+          style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: #ffffff;">
+          ▶ Cantar
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function loadSongById(id) {
+  const found = SONGS.find(s => s.id === id);
+  if (!found) return;
+  if (isPlaying) stopSong();
+  currentSong = found;
+  document.getElementById('song-dropdown').value = found.id;
+  document.getElementById('stage-song-lang').textContent = found.lang;
+  document.getElementById('stage-song-title').textContent = found.title;
+  document.getElementById('stage-song-meta').textContent = `${found.artist} · ${found.bpm} BPM`;
+  document.getElementById('full-lyrics-box').innerHTML = found.timelinePhrases
+    .map((p, i) => `<div><strong class="text-[var(--foreground)]">${i + 1}.</strong> ${p.text}</div>`).join('');
+  resetStats();
+  renderCatalog();
+  renderHighway(0);
+}
+
+function changeTranspose(delta) {
+  transpose = Math.max(-5, Math.min(5, transpose + delta));
+  document.getElementById('transpose-val').textContent = transpose > 0 ? '+' + transpose : String(transpose);
+}
+
+function resetStats() {
+  pitchTicksTotal = 0;
+  pitchTicksHit = 0;
+  timbreTicksTotal = 0;
+  timbreTicksStable = 0;
+  totalScore = 0;
+  multiplier = 1;
+  streak = 0;
+  phrasesDone = 0;
+  lastBeatScheduled = -1;
+  lastNoteScheduledIdx = -1;
+  pitchHistory = [];
+  stabilityWindow = [];
+  currentSong.timelinePhrases.forEach(p => { p.ticksTotal = 0; p.ticksHit = 0; p.scored = false; });
+  document.getElementById('end-modal').classList.add('hidden');
+  updateScoreUI();
+}
+
+// ===================== WEB AUDIO ENGINE =====================
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function scheduleBackingBeat(beatIdx, time) {
+  const beatDur = 60 / currentSong.bpm;
+  const style = currentSong.style;
+
+  // Kick / Bass drum
+  const isStrong = style === 'waltz' ? (beatIdx % 3 === 0) : (beatIdx % 2 === 0);
+  if (isStrong) {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(135, time);
+    osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+    g.gain.setValueAtTime(0.32, time);
+    g.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start(time);
+    osc.stop(time + 0.15);
+  }
+
+  // Snare / Brush on off-beats
+  if (!isStrong) {
+    const len = Math.floor(audioCtx.sampleRate * 0.07);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.3));
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const f = audioCtx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = style === 'waltz' ? 2400 : 1700;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(style === 'waltz' ? 0.10 : 0.16, time);
+    g.gain.exponentialRampToValueAtTime(0.001, time + 0.07);
+    src.connect(f).connect(g).connect(audioCtx.destination);
+    src.start(time);
+  }
+
+  // Bass
+  const bassMidi = currentSong.bass[beatIdx % currentSong.bass.length] + transpose;
+  const bOsc = audioCtx.createOscillator();
+  const bFlt = audioCtx.createBiquadFilter();
+  const bGain = audioCtx.createGain();
+  bOsc.type = style === 'rock' ? 'sawtooth' : 'triangle';
+  bOsc.frequency.setValueAtTime(midiToFreq(bassMidi), time);
+  bFlt.type = 'lowpass';
+  bFlt.frequency.value = 460;
+  bGain.gain.setValueAtTime(0.14, time);
+  bGain.gain.exponentialRampToValueAtTime(0.001, time + beatDur * 0.85);
+  bOsc.connect(bFlt).connect(bGain).connect(audioCtx.destination);
+  bOsc.start(time);
+  bOsc.stop(time + beatDur * 0.9);
+
+  // Chords (guitar/piano strum)
+  const chordStep = style === 'waltz' ? 3 : 4;
+  if (beatIdx % chordStep === 0 || (style === 'waltz' && beatIdx % 3 !== 0)) {
+    const chord = currentSong.chords[Math.floor(beatIdx / chordStep) % currentSong.chords.length];
+    chord.forEach((m, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = style === 'rock68' ? 'triangle' : 'sine';
+      const strumOffset = style === 'rock68' ? idx * (beatDur * 0.25) : idx * 0.015;
+      osc.frequency.setValueAtTime(midiToFreq(m + transpose), time + strumOffset);
+      g.gain.setValueAtTime(0.045, time + strumOffset);
+      g.gain.exponentialRampToValueAtTime(0.001, time + strumOffset + beatDur * 1.4);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(time + strumOffset);
+      osc.stop(time + strumOffset + beatDur * 1.5);
+    });
+  }
+}
+
+function scheduleGuideVocalNote(note, time) {
+  const vol = Number(document.getElementById('guide-vol').value) / 100;
+  if (vol <= 0.01) return;
+  const durSec = (note.dur * 60) / currentSong.bpm;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(midiToFreq(note.midi + transpose), time);
+  g.gain.setValueAtTime(0.001, time);
+  g.gain.linearRampToValueAtTime(0.14 * vol, time + 0.03);
+  g.gain.setValueAtTime(0.11 * vol, time + Math.max(0.04, durSec * 0.8));
+  g.gain.exponentialRampToValueAtTime(0.001, time + durSec);
+  osc.connect(g).connect(audioCtx.destination);
+  osc.start(time);
+  osc.stop(time + durSec + 0.02);
+}
+
+// ===================== MIC PITCH DETECTION =====================
+async function toggleMic() {
+  if (micActive) {
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+    micActive = false;
+    document.getElementById('mic-dot').style.background = 'var(--muted-foreground)';
+    document.getElementById('mic-text').textContent = 'Activar Mic';
+    return;
+  }
+  try {
+    ensureAudio();
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false }
+    });
+    const src = audioCtx.createMediaStreamSource(micStream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+    micBuf = new Float32Array(analyser.fftSize);
+    src.connect(analyser);
+    micActive = true;
+    document.getElementById('mic-dot').style.background = '#10b981';
+    document.getElementById('mic-text').textContent = 'Mic Activo';
+  } catch (err) {
+    document.getElementById('demo-voice').checked = true;
+    document.getElementById('mic-text').textContent = 'Sin Mic (Demo)';
+  }
+}
+
+function detectPitchHz(buf, sr) {
+  let rms = 0;
+  for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / buf.length);
+  if (rms < 0.014) return -1;
+
+  const size = buf.length;
+  let r1 = 0, r2 = size - 1;
+  for (let i = 0; i < size / 2; i++) { if (Math.abs(buf[i]) < 0.18) { r1 = i; break; } }
+  for (let i = 1; i < size / 2; i++) { if (Math.abs(buf[size - i]) < 0.18) { r2 = size - i; break; } }
+  const slice = buf.slice(r1, r2);
+  const len = slice.length;
+  if (len < 32) return -1;
+
+  const c = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    let s = 0;
+    for (let j = 0; j < len - i; j++) s += slice[j] * slice[j + i];
+    c[i] = s;
+  }
+  let d = 0;
+  while (d < len - 1 && c[d] > c[d + 1]) d++;
+  let maxV = -1, maxP = -1;
+  for (let i = d; i < len; i++) {
+    if (c[i] > maxV) { maxV = c[i]; maxP = i; }
+  }
+  if (maxP <= 0) return -1;
+  const f = sr / maxP;
+  return (f >= 75 && f <= 1100) ? f : -1;
+}
+
+// Signed semitone distance modulo 12 (in range [-6, +6]) -> tells singer UP or DOWN!
+function signedPitchError(userMidi, targetMidi) {
+  let diff = ((userMidi - targetMidi) % 12 + 18) % 12 - 6;
+  return diff;
+}
+
+// ===================== PLAYBACK LOOP =====================
+function getBeat() {
+  if (!isPlaying || !audioCtx) return 0;
+  return ((audioCtx.currentTime - songStartTime) * currentSong.bpm) / 60;
+}
+
+function togglePlay() {
+  if (isPlaying) stopSong();
+  else startSong();
+}
+
+function startSong() {
+  ensureAudio();
+  resetStats();
+  isPlaying = true;
+  songStartTime = audioCtx.currentTime + 0.15;
+  document.getElementById('btn-play').textContent = '■ Detener';
+  tick();
+}
+
+function stopSong() {
+  isPlaying = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  document.getElementById('btn-play').textContent = '▶ Cantar';
+}
+
+function restartCurrentSong() {
+  stopSong();
+  startSong();
+}
+
+function nextSong() {
+  const idx = SONGS.findIndex(s => s.id === currentSong.id);
+  const next = SONGS[(idx + 1) % SONGS.length];
+  loadSongById(next.id);
+  startSong();
+}
+
+function showPhrasePopup(label, color) {
+  const el = document.getElementById('phrase-popup');
+  el.textContent = label;
+  el.style.background = color;
+  el.style.opacity = '1';
+  clearTimeout(popupTimeout);
+  popupTimeout = setTimeout(() => { el.style.opacity = '0'; }, 900);
+}
+
+function updateScoreUI() {
+  const pPct = pitchTicksTotal > 0 ? Math.round((pitchTicksHit / pitchTicksTotal) * 100) : 0;
+  const tPct = timbreTicksTotal > 0 ? Math.round((timbreTicksStable / timbreTicksTotal) * 100) : 0;
+  document.getElementById('score-pitch-pct').textContent = pPct + '%';
+  document.getElementById('bar-pitch').style.width = pPct + '%';
+  document.getElementById('score-timbre-pct').textContent = tPct + '%';
+  document.getElementById('bar-timbre').style.width = tPct + '%';
+  document.getElementById('hud-total-score').textContent = String(Math.floor(totalScore)).padStart(6, '0');
+  document.getElementById('hud-mult').textContent = 'x' + multiplier;
+  document.getElementById('hud-phrase-rating').textContent = `Frase ${phrasesDone}/${currentSong.timelinePhrases.length}`;
+}
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function tick() {
+  if (!isPlaying) return;
+  const beat = getBeat();
+  const totalSec = (currentSong.totalBeats * 60) / currentSong.bpm;
+  const curSec = Math.max(0, (beat * 60) / currentSong.bpm);
+  document.getElementById('stage-time').textContent = `${formatTime(curSec)} / ${formatTime(totalSec)}`;
+  document.getElementById('bar-progress').style.width = Math.min(100, (beat / currentSong.totalBeats) * 100) + '%';
+
+  // Schedule backing beats
+  const aheadBeat = Math.floor(beat + 1);
+  if (aheadBeat > lastBeatScheduled && aheadBeat >= 0 && aheadBeat < currentSong.totalBeats) {
+    lastBeatScheduled = aheadBeat;
+    const t = songStartTime + (aheadBeat * 60) / currentSong.bpm;
+    if (t >= audioCtx.currentTime - 0.05) scheduleBackingBeat(aheadBeat, t);
+  }
+
+  // Schedule guide vocal notes
+  for (let i = lastNoteScheduledIdx + 1; i < currentSong.notes.length; i++) {
+    const n = currentSong.notes[i];
+    if (n.start <= beat + 1.2) {
+      lastNoteScheduledIdx = i;
+      const t = songStartTime + (n.start * 60) / currentSong.bpm;
+      if (t >= audioCtx.currentTime - 0.05) scheduleGuideVocalNote(n, t);
+    } else break;
+  }
+
+  // Current active note & phrase
+  const activeNote = currentSong.notes.find(n => beat >= n.start && beat <= n.start + n.dur);
+  const targetMidi = activeNote ? activeNote.midi + transpose : null;
+  document.getElementById('hud-target-note').textContent = targetMidi ? midiToName(targetMidi) : '--';
+
+  // Update Lyrics
+  const curPhrase = currentSong.timelinePhrases.find(p => beat >= p.start - 1.2 && beat <= p.end + 0.4)
+                 || currentSong.timelinePhrases.find(p => p.start > beat);
+  if (curPhrase) {
+    const nextPhrase = currentSong.timelinePhrases[curPhrase.idx + 1];
+    document.getElementById('lyric-main').textContent = curPhrase.text;
+    document.getElementById('lyric-upcoming').textContent = nextPhrase ? 'Sigue: ' + nextPhrase.text : '★ Última frase ★';
+  }
+
+  // Read live voice pitch
+  let rawMidi = null;
+  if (micActive && analyser && micBuf) {
+    analyser.getFloatTimeDomainData(micBuf);
+    const hz = detectPitchHz(micBuf, audioCtx.sampleRate);
+    if (hz > 0) rawMidi = freqToMidi(hz);
+  } else if (document.getElementById('demo-voice').checked && targetMidi) {
+    // Realistic demo voice with subtle vibrato & tiny drift
+    rawMidi = targetMidi + Math.sin(beat * 7) * 0.28 + Math.cos(beat * 2.1) * 0.15;
+  }
+
+  if (rawMidi !== null) {
+    smoothedMidi = smoothedMidi === null ? rawMidi : smoothedMidi * 0.65 + rawMidi * 0.35;
+  } else {
+    smoothedMidi = null;
+  }
+
+  document.getElementById('hud-my-note').textContent = smoothedMidi ? midiToName(smoothedMidi) : '--';
+  document.getElementById('custom-live-note').textContent = smoothedMidi ? midiToName(smoothedMidi) : '--';
+
+  // Evaluate Pitch + Direction Guide + Timbre/Hold Stability
+  const tol = Number(document.getElementById('diff-select').value);
+  let onPitch = false;
+  let cue = 'ESPERANDO';
+
+  if (targetMidi !== null) {
+    pitchTicksTotal++;
+    const ph = currentSong.timelinePhrases[activeNote.phraseIdx];
+    ph.ticksTotal++;
+
+    if (smoothedMidi !== null) {
+      const err = signedPitchError(smoothedMidi, targetMidi);
+      const absErr = Math.abs(err);
+      stabilityWindow.push(err);
+      if (stabilityWindow.length > 14) stabilityWindow.shift();
+
+      if (absErr <= tol) {
+        onPitch = true;
+        pitchTicksHit++;
+        ph.ticksHit++;
+        totalScore += 18 * multiplier;
+        cue = '● EN TONO · MANTÉN';
+      } else if (err < 0) {
+        cue = '▲ SUBE UN POCO';
+      } else {
+        cue = '▼ BAJA UN POCO';
+      }
+
+      // Timbre / Hold Stability score: low variance in recent vocal pitch
+      if (stabilityWindow.length >= 6) {
+        timbreTicksTotal++;
+        const mean = stabilityWindow.reduce((a, b) => a + b, 0) / stabilityWindow.length;
+        const variance = stabilityWindow.reduce((a, b) => a + (b - mean) ** 2, 0) / stabilityWindow.length;
+        const std = Math.sqrt(variance);
+        if (std < 0.55 && absErr <= tol * 1.4) {
+          timbreTicksStable++;
+          totalScore += 6 * multiplier;
+          document.getElementById('hud-stability').textContent = 'Firme ★';
+        } else {
+          document.getElementById('hud-stability').textContent = 'Inestable';
+        }
+      }
+    } else {
+      cue = 'CANTA AHORA';
+      stabilityWindow = [];
+      document.getElementById('hud-stability').textContent = '--';
+    }
+  } else {
+    cue = beat < 2 ? 'PREPÁRATE...' : 'RESPIRO';
+    stabilityWindow = [];
+  }
+
+  const cueEl = document.getElementById('hud-guide-cue');
+  cueEl.textContent = cue;
+  cueEl.style.color = onPitch ? '#10b981' : cue.includes('SUBE') || cue.includes('BAJA') ? '#f59e0b' : 'var(--foreground)';
+
+  if (smoothedMidi !== null) {
+    // Fold into visible song range for clean visual trail
+    let displayMidi = smoothedMidi;
+    const midCenter = (currentSong.minMidi + currentSong.maxMidi) / 2 + transpose;
+    while (displayMidi < midCenter - 7) displayMidi += 12;
+    while (displayMidi > midCenter + 7) displayMidi -= 12;
+    pitchHistory.push({ beat, midi: displayMidi, onPitch });
+    if (pitchHistory.length > 180) pitchHistory.shift();
+  }
+
+  // Score completed phrases (Rock Band Phrase Multiplier!)
+  currentSong.timelinePhrases.forEach(ph => {
+    if (!ph.scored && beat > ph.end + 0.15) {
+      ph.scored = true;
+      phrasesDone++;
+      const ratio = ph.ticksTotal > 0 ? ph.ticksHit / ph.ticksTotal : 0;
+      if (ratio >= 0.72) {
+        streak++;
+        multiplier = Math.min(4, 1 + streak);
+        totalScore += 1000 * multiplier;
+        showPhrasePopup('¡IMPECABLE! x' + multiplier, '#10b981');
+      } else if (ratio >= 0.45) {
+        streak++;
+        multiplier = Math.min(4, 1 + Math.floor(streak / 2));
+        totalScore += 500 * multiplier;
+        showPhrasePopup('¡BIEN ENTONADO!', '#06b6d4');
+      } else {
+        streak = 0;
+        multiplier = 1;
+        showPhrasePopup('AJUSTA EL TONO', '#f59e0b');
+      }
+      updateScoreUI();
+    }
+  });
+
+  if (pitchTicksTotal % 4 === 0) updateScoreUI();
+  renderHighway(beat, targetMidi, onPitch, cue);
+
+  if (beat >= currentSong.totalBeats) {
+    finishSong();
+    return;
+  }
+  rafId = requestAnimationFrame(tick);
+}
+
+function finishSong() {
+  stopSong();
+  const pPct = pitchTicksTotal > 0 ? Math.round((pitchTicksHit / pitchTicksTotal) * 100) : 0;
+  const tPct = timbreTicksTotal > 0 ? Math.round((timbreTicksStable / timbreTicksTotal) * 100) : 0;
+  const avg = (pPct + tPct) / 2;
+  const stars = avg >= 85 ? 5 : avg >= 70 ? 4 : avg >= 50 ? 3 : avg >= 30 ? 2 : 1;
+  document.getElementById('end-stars').textContent = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+  document.getElementById('end-song-name').textContent = currentSong.title;
+  document.getElementById('end-pitch').textContent = pPct + '%';
+  document.getElementById('end-timbre').textContent = tPct + '%';
+  document.getElementById('end-score').textContent = Math.floor(totalScore);
+  document.getElementById('end-modal').classList.remove('hidden');
+}
+
+// ===================== ROCK BAND VOCAL HIGHWAY RENDERER =====================
+function renderHighway(beat, targetMidi = null, onPitch = false, cue = '') {
+  const w = canvas.clientWidth || 720;
+  const h = 310;
+  const nowX = Math.max(95, w * 0.22);
+  const pxPerBeat = Math.min(115, w * 0.14);
+
+  // Dark stage background
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#0a0d1f');
+  bg.addColorStop(0.5, '#0f1229');
+  bg.addColorStop(1, '#070812');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const topPad = 36;
+  const bottomPad = 62;
+  const laneH = h - topPad - bottomPad;
+  const minM = currentSong.minMidi + transpose;
+  const maxM = currentSong.maxMidi + transpose;
+  const midiToY = (m) => {
+    const clamped = Math.max(minM, Math.min(maxM, m));
+    return topPad + laneH - ((clamped - minM) / Math.max(1, maxM - minM)) * laneH;
+  };
+
+  // Horizontal musical staff guide lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = topPad + (i / 5) * laneH;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  // Beat vertical grid lines
+  const startB = Math.floor(beat - 2);
+  const endB = Math.ceil(beat + (w - nowX) / pxPerBeat + 1);
+  for (let b = startB; b <= endB; b++) {
+    const x = nowX + (b - beat) * pxPerBeat;
+    if (x < 0 || x > w) continue;
+    ctx.strokeStyle = b % 4 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)';
+    ctx.beginPath();
+    ctx.moveTo(x, topPad);
+    ctx.lineTo(x, h - bottomPad);
+    ctx.stroke();
+  }
+
+  // Phrase boundary markers
+  currentSong.timelinePhrases.forEach(p => {
+    const x = nowX + (p.end - beat) * pxPerBeat;
+    if (x > 0 && x < w) {
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x, topPad);
+      ctx.lineTo(x, h - bottomPad);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  });
+
+  // Target Melody Pitch Tubes (Rock Band style)
+  currentSong.notes.forEach(n => {
+    const x1 = nowX + (n.start - beat) * pxPerBeat;
+    const x2 = nowX + (n.start + n.dur - beat) * pxPerBeat;
+    if (x2 < -10 || x1 > w + 10) return;
+    const y = midiToY(n.midi + transpose);
+    const isActive = beat >= n.start && beat <= n.start + n.dur;
+    const tubeW = Math.max(10, x2 - x1 - 3);
+
+    // Glow when active & on pitch
+    ctx.save();
+    if (isActive && onPitch) {
+      ctx.shadowColor = '#10b981';
+      ctx.shadowBlur = 18;
+    }
+    ctx.fillStyle = isActive
+      ? (onPitch ? '#10b981' : '#38bdf8')
+      : (beat > n.start + n.dur ? 'rgba(148,163,184,0.28)' : 'rgba(56,189,248,0.42)');
+    roundRect(ctx, x1, y - 9, tubeW, 18, 9);
+    ctx.fill();
+
+    // Inner highlight tube
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    roundRect(ctx, x1 + 3, y - 5, Math.max(4, tubeW - 6), 4, 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Syllable synced underneath tube!
+    if (n.syl) {
+      ctx.fillStyle = isActive ? '#facc15' : '#cbd5e1';
+      ctx.font = isActive ? 'bold 13px system-ui, sans-serif' : '12px system-ui, sans-serif';
+      ctx.fillText(n.syl, x1, h - bottomPad + 24);
+    }
+  });
+
+  // NOW Singing Vertical Bar
+  ctx.save();
+  ctx.strokeStyle = onPitch ? '#10b981' : '#f472b6';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(nowX, topPad - 8);
+  ctx.lineTo(nowX, h - bottomPad + 6);
+  ctx.stroke();
+  ctx.restore();
+
+  // Live Voice Pitch Trail (so singer sees their voice line clearly!)
+  if (pitchHistory.length > 1) {
+    ctx.save();
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    for (let i = 1; i < pitchHistory.length; i++) {
+      const p0 = pitchHistory[i - 1];
+      const p1 = pitchHistory[i];
+      if (p1.beat - p0.beat > 0.4) continue;
+      const x0 = nowX + (p0.beat - beat) * pxPerBeat;
+      const x1 = nowX + (p1.beat - beat) * pxPerBeat;
+      if (x1 < 0) continue;
+      ctx.strokeStyle = p1.onPitch ? '#34d399' : '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(x0, midiToY(p0.midi));
+      ctx.lineTo(x1, midiToY(p1.midi));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Live Rock Band Voice Arrow Cursor at NOW line
+  if (smoothedMidi !== null) {
+    let disp = smoothedMidi;
+    const center = (minM + maxM) / 2;
+    while (disp < center - 7) disp += 12;
+    while (disp > center + 7) disp -= 12;
+    const py = midiToY(disp);
+
+    ctx.save();
+    ctx.fillStyle = onPitch ? '#10b981' : '#facc15';
+    ctx.shadowColor = onPitch ? '#10b981' : '#facc15';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.moveTo(nowX + 12, py);
+    ctx.lineTo(nowX - 8, py - 9);
+    ctx.lineTo(nowX - 4, py);
+    ctx.lineTo(nowX - 8, py + 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Top-left live directional helper (SUBE / BAJA / MANTÉN)
+  if (isPlaying && cue) {
+    ctx.save();
+    ctx.fillStyle = onPitch ? '#34d399' : (cue.includes('SUBE') || cue.includes('BAJA') ? '#facc15' : '#94a3b8');
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.fillText(cue, 16, 22);
+    ctx.restore();
+  }
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// ===================== CUSTOM LOCAL MP3 + LRC =====================
+function handleCustomAudio(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('custom-audio-name').textContent = file.name;
+  const el = document.getElementById('custom-audio-el');
+  el.src = URL.createObjectURL(file);
+  document.getElementById('custom-player-box').classList.remove('hidden');
+  el.ontimeupdate = () => {
+    const t = el.currentTime;
+    if (!customLrcLines.length) return;
+    let idx = 0;
+    for (let i = 0; i < customLrcLines.length; i++) {
+      if (customLrcLines[i].time <= t) idx = i;
+      else break;
+    }
+    document.getElementById('custom-lyric-now').textContent = customLrcLines[idx]?.text || '--';
+    document.getElementById('custom-lyric-next').textContent = customLrcLines[idx + 1]?.text ? 'Sigue: ' + customLrcLines[idx + 1].text : '';
+  };
+}
+
+function handleCustomLrc(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('custom-lrc-name').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = String(reader.result || '').split(/\r?\n/);
+    customLrcLines = [];
+    const rx = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\](.*)/;
+    lines.forEach(line => {
+      const m = line.match(rx);
+      if (m) {
+        const min = Number(m[1]), sec = Number(m[2]), ms = Number((m[3] || '0').padEnd(3, '0'));
+        customLrcLines.push({ time: min * 60 + sec + ms / 1000, text: m[4].trim() });
+      }
+    });
+    customLrcLines.sort((a, b) => a.time - b.time);
+    document.getElementById('custom-player-box').classList.remove('hidden');
+    if (customLrcLines.length) {
+      document.getElementById('custom-lyric-now').textContent = `${customLrcLines.length} líneas .LRC cargadas — dale Play al audio`;
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Init
+populateDropdown();
+loadSongById(SONGS[0].id);
+resizeCanvas();
+renderHighway(0);
+</script>
+</body>
+</html>
