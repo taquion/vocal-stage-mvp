@@ -60,7 +60,7 @@
         </button>
         <button id="nav-custom" onclick="setTab('custom')"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-          Cargar MP3 + .LRC
+          Cargar Pack _karaoke
         </button>
       </nav>
     </header>
@@ -86,7 +86,7 @@
           <!-- Guide Vocal Volume -->
           <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
             Guía vocal
-            <input id="guide-vol" type="range" min="0" max="100" value="65" class="w-16 accent-[var(--primary)]" />
+            <input id="guide-vol" type="range" min="0" max="100" value="65" oninput="syncGuideVolume()" class="w-16 accent-[var(--primary)]" />
           </label>
 
           <!-- Difficulty -->
@@ -260,42 +260,51 @@
       <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- ===================== TAB 3: LOCAL MP3 + LRC LOADER ===================== -->
+    <!-- ===================== TAB 3: LOCAL KARAOKE PACK LOADER ===================== -->
     <section id="tab-custom" class="hidden space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-4">
         <div>
-          <h2 class="text-sm font-bold">Cargar tu propia canción local (MP3/WAV + Letras .LRC)</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            Todo corre 100% local en tu navegador (no se sube nada a internet). Ideal para probar pistas karaoke que compres o tengas localmente con el monitor de afinación y letras sincronizadas.
+          <h2 class="text-sm font-bold">Cargar Pack de Karaoke desde tu compu (carpeta <code>_karaoke</code>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">
+            Selecciona la carpeta generada por tu pipeline (con <code>no_vocals.wav</code>, <code>vocals.wav</code>, <code>notes.json</code>, <code>words.json</code> / <code>lyrics.lrc</code>) o elige los archivos sueltos. Todo corre 100% local en tu navegador con micrófono, mezclador de voz guía y los 3 scores estilo Rock Band.
           </p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="block p-3.5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer transition-colors">
-            <div class="text-xs font-bold">1. Archivo de Audio (.mp3 / .wav / .ogg)</div>
-            <div id="custom-audio-name" class="text-xs text-[var(--muted-foreground)] mt-1">Ningún archivo seleccionado</div>
-            <input id="custom-audio-input" type="file" accept="audio/*" class="hidden" onchange="handleCustomAudio(event)" />
+          <label class="block p-4 rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+            <div class="text-xs font-bold" style="color: #38bdf8;">Opción A — Seleccionar carpeta <code>_karaoke</code></div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">Detecta automáticamente pista karaoke, voz guía, letras y tubos MIDI</div>
+            <input id="pack-folder-input" type="file" webkitdirectory directory multiple class="hidden" onchange="handlePackFiles(event)" />
           </label>
 
-          <label class="block p-3.5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer transition-colors">
-            <div class="text-xs font-bold">2. Letras sincronizadas (.lrc o .txt)</div>
-            <div id="custom-lrc-name" class="text-xs text-[var(--muted-foreground)] mt-1">Opcional — formato [mm:ss.xx] Letra</div>
-            <input id="custom-lrc-input" type="file" accept=".lrc,.txt" class="hidden" onchange="handleCustomLrc(event)" />
+          <label class="block p-4 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+            <div class="text-xs font-bold">Opción B — Seleccionar archivos sueltos</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">Elige juntos tu audio (.wav/.mp3) + notes.json + words.json / .lrc</div>
+            <input id="pack-files-input" type="file" multiple accept="audio/*,.json,.lrc,.txt" class="hidden" onchange="handlePackFiles(event)" />
           </label>
         </div>
 
-        <div id="custom-player-box" class="hidden rounded-xl p-3 bg-[var(--background)] border border-[var(--border)] space-y-3">
-          <audio id="custom-audio-el" controls class="w-full"></audio>
-          <div class="text-center py-2">
-            <div id="custom-lyric-now" class="text-lg font-extrabold">--</div>
-            <div id="custom-lyric-next" class="text-xs text-[var(--muted-foreground)] mt-0.5">--</div>
+        <!-- Pack Detection Status -->
+        <div id="pack-status-box" class="hidden rounded-xl p-3.5 bg-[var(--background)] border border-[var(--border)] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">Pack detectado:</div>
+              <div id="pack-title-preview" class="text-sm font-bold">--</div>
+            </div>
+            <button id="btn-launch-pack" onclick="launchLoadedPack()"
+              class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
+              style="background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: #ffffff;">
+              ▶ Cargar al Escenario y Cantar
+            </button>
           </div>
-          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] border-t border-[var(--border)] pt-2">
-            <span>Monitor vocal en vivo: <strong id="custom-live-note" class="font-mono text-[var(--foreground)]">--</strong></span>
-            <span>Activa el micrófono en la pestaña Escenario para ver tu nota aquí también.</span>
-          </div>
+          <div id="pack-checklist" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+          <div id="pack-hint" class="text-xs text-[var(--muted-foreground)]"></div>
         </div>
       </div>
+
+      <!-- Hidden dual-stem audio elements for synced karaoke pack playback -->
+      <audio id="pack-no-vocals-el" preload="auto"></audio>
+      <audio id="pack-vocals-el" preload="auto"></audio>
     </section>
 
   </div>
@@ -798,12 +807,19 @@ function loadSongById(id) {
   if (!found) return;
   if (isPlaying) stopSong();
   currentSong = found;
+  if (found.mode === 'pack') {
+    packNoVocalsEl.src = found.noVocalsUrl || '';
+    packVocalsEl.src = found.vocalsUrl || '';
+  }
   document.getElementById('song-dropdown').value = found.id;
   document.getElementById('stage-song-lang').textContent = found.lang;
   document.getElementById('stage-song-title').textContent = found.title;
-  document.getElementById('stage-song-meta').textContent = `${found.artist} · ${found.bpm} BPM`;
-  document.getElementById('full-lyrics-box').innerHTML = found.timelinePhrases
-    .map((p, i) => `<div><strong class="text-[var(--foreground)]">${i + 1}.</strong> ${p.text}</div>`).join('');
+  document.getElementById('stage-song-meta').textContent = found.mode === 'pack'
+    ? `${found.artist} · ${found.genre}`
+    : `${found.artist} · ${found.bpm} BPM`;
+  document.getElementById('full-lyrics-box').innerHTML = found.timelinePhrases.length
+    ? found.timelinePhrases.map((p, i) => `<div><strong class="text-[var(--foreground)]">${i + 1}.</strong> ${escapeHtml(p.text)}</div>`).join('')
+    : '<div>Sin letras cargadas para esta pista.</div>';
   resetStats();
   renderCatalog();
   renderHighway(0);
@@ -994,9 +1010,23 @@ function signedPitchError(userMidi, targetMidi) {
   return diff;
 }
 
-// ===================== PLAYBACK LOOP =====================
+// ===================== PLAYBACK LOOP (SYNTH + KARAOKE PACK) =====================
+const packNoVocalsEl = document.getElementById('pack-no-vocals-el');
+const packVocalsEl = document.getElementById('pack-vocals-el');
+let pendingPackData = null;
+let packSyncCounter = 0;
+
+function syncGuideVolume() {
+  const vol = Number(document.getElementById('guide-vol').value) / 100;
+  if (packVocalsEl) packVocalsEl.volume = Math.max(0, Math.min(1, vol));
+}
+
 function getBeat() {
-  if (!isPlaying || !audioCtx) return 0;
+  if (!isPlaying) return 0;
+  if (currentSong.mode === 'pack') {
+    return packNoVocalsEl ? (packNoVocalsEl.currentTime || 0) : 0;
+  }
+  if (!audioCtx) return 0;
   return ((audioCtx.currentTime - songStartTime) * currentSong.bpm) / 60;
 }
 
@@ -1009,14 +1039,28 @@ function startSong() {
   ensureAudio();
   resetStats();
   isPlaying = true;
-  songStartTime = audioCtx.currentTime + 0.15;
   document.getElementById('btn-play').textContent = '■ Detener';
+
+  if (currentSong.mode === 'pack') {
+    packNoVocalsEl.currentTime = 0;
+    packNoVocalsEl.volume = 1.0;
+    packNoVocalsEl.play().catch(() => {});
+    if (currentSong.hasVocalsStem && packVocalsEl.src) {
+      packVocalsEl.currentTime = 0;
+      syncGuideVolume();
+      packVocalsEl.play().catch(() => {});
+    }
+  } else {
+    songStartTime = audioCtx.currentTime + 0.15;
+  }
   tick();
 }
 
 function stopSong() {
   isPlaying = false;
   if (rafId) cancelAnimationFrame(rafId);
+  if (packNoVocalsEl) { packNoVocalsEl.pause(); }
+  if (packVocalsEl) { packVocalsEl.pause(); }
   document.getElementById('btn-play').textContent = '▶ Cantar';
 }
 
@@ -1058,30 +1102,49 @@ function formatTime(sec) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function tick() {
   if (!isPlaying) return;
   const beat = getBeat();
-  const totalSec = (currentSong.totalBeats * 60) / currentSong.bpm;
-  const curSec = Math.max(0, (beat * 60) / currentSong.bpm);
+  const totalSec = currentSong.mode === 'pack'
+    ? (packNoVocalsEl.duration || currentSong.totalBeats)
+    : (currentSong.totalBeats * 60) / currentSong.bpm;
+  const curSec = currentSong.mode === 'pack'
+    ? beat
+    : Math.max(0, (beat * 60) / currentSong.bpm);
+
   document.getElementById('stage-time').textContent = `${formatTime(curSec)} / ${formatTime(totalSec)}`;
-  document.getElementById('bar-progress').style.width = Math.min(100, (beat / currentSong.totalBeats) * 100) + '%';
+  document.getElementById('bar-progress').style.width = Math.min(100, (curSec / Math.max(1, totalSec)) * 100) + '%';
 
-  // Schedule backing beats
-  const aheadBeat = Math.floor(beat + 1);
-  if (aheadBeat > lastBeatScheduled && aheadBeat >= 0 && aheadBeat < currentSong.totalBeats) {
-    lastBeatScheduled = aheadBeat;
-    const t = songStartTime + (aheadBeat * 60) / currentSong.bpm;
-    if (t >= audioCtx.currentTime - 0.05) scheduleBackingBeat(aheadBeat, t);
-  }
+  if (currentSong.mode === 'pack') {
+    // Keep dual-stem vocals.wav locked to no_vocals.wav
+    packSyncCounter++;
+    if (currentSong.hasVocalsStem && packSyncCounter % 20 === 0 && !packNoVocalsEl.paused) {
+      if (Math.abs(packVocalsEl.currentTime - packNoVocalsEl.currentTime) > 0.06) {
+        packVocalsEl.currentTime = packNoVocalsEl.currentTime;
+      }
+    }
+  } else {
+    // Schedule synth backing beats
+    const aheadBeat = Math.floor(beat + 1);
+    if (aheadBeat > lastBeatScheduled && aheadBeat >= 0 && aheadBeat < currentSong.totalBeats) {
+      lastBeatScheduled = aheadBeat;
+      const t = songStartTime + (aheadBeat * 60) / currentSong.bpm;
+      if (t >= audioCtx.currentTime - 0.05) scheduleBackingBeat(aheadBeat, t);
+    }
 
-  // Schedule guide vocal notes
-  for (let i = lastNoteScheduledIdx + 1; i < currentSong.notes.length; i++) {
-    const n = currentSong.notes[i];
-    if (n.start <= beat + 1.2) {
-      lastNoteScheduledIdx = i;
-      const t = songStartTime + (n.start * 60) / currentSong.bpm;
-      if (t >= audioCtx.currentTime - 0.05) scheduleGuideVocalNote(n, t);
-    } else break;
+    // Schedule synth guide vocal notes
+    for (let i = lastNoteScheduledIdx + 1; i < currentSong.notes.length; i++) {
+      const n = currentSong.notes[i];
+      if (n.start <= beat + 1.2) {
+        lastNoteScheduledIdx = i;
+        const t = songStartTime + (n.start * 60) / currentSong.bpm;
+        if (t >= audioCtx.currentTime - 0.05) scheduleGuideVocalNote(n, t);
+      } else break;
+    }
   }
 
   // Current active note & phrase
@@ -1089,12 +1152,23 @@ function tick() {
   const targetMidi = activeNote ? activeNote.midi + transpose : null;
   document.getElementById('hud-target-note').textContent = targetMidi ? midiToName(targetMidi) : '--';
 
-  // Update Lyrics
-  const curPhrase = currentSong.timelinePhrases.find(p => beat >= p.start - 1.2 && beat <= p.end + 0.4)
+  // Update Lyrics (with word-by-word highlight when available!)
+  const curPhrase = currentSong.timelinePhrases.find(p => beat >= p.start - 0.9 && beat <= p.end + 0.45)
                  || currentSong.timelinePhrases.find(p => p.start > beat);
   if (curPhrase) {
     const nextPhrase = currentSong.timelinePhrases[curPhrase.idx + 1];
-    document.getElementById('lyric-main').textContent = curPhrase.text;
+    const mainEl = document.getElementById('lyric-main');
+    if (curPhrase.words && curPhrase.words.length) {
+      mainEl.innerHTML = curPhrase.words.map(wd => {
+        const isNow = beat >= wd.start && beat <= wd.end;
+        const isPast = beat > wd.end;
+        const color = isNow ? '#38bdf8' : isPast ? '#e2e8f0' : '#64748b';
+        const shadow = isNow ? 'text-shadow: 0 0 12px rgba(56,189,248,0.65);' : '';
+        return `<span style="color:${color};${shadow}">${escapeHtml(wd.word)}</span>`;
+      }).join(' ');
+    } else {
+      mainEl.textContent = curPhrase.text;
+    }
     document.getElementById('lyric-upcoming').textContent = nextPhrase ? 'Sigue: ' + nextPhrase.text : '★ Última frase ★';
   }
 
@@ -1105,7 +1179,6 @@ function tick() {
     const hz = detectPitchHz(micBuf, audioCtx.sampleRate);
     if (hz > 0) rawMidi = freqToMidi(hz);
   } else if (document.getElementById('demo-voice').checked && targetMidi) {
-    // Realistic demo voice with subtle vibrato & tiny drift
     rawMidi = targetMidi + Math.sin(beat * 7) * 0.28 + Math.cos(beat * 2.1) * 0.15;
   }
 
@@ -1116,7 +1189,6 @@ function tick() {
   }
 
   document.getElementById('hud-my-note').textContent = smoothedMidi ? midiToName(smoothedMidi) : '--';
-  document.getElementById('custom-live-note').textContent = smoothedMidi ? midiToName(smoothedMidi) : '--';
 
   // Evaluate Pitch + Direction Guide + Timbre/Hold Stability
   const tol = Number(document.getElementById('diff-select').value);
@@ -1125,8 +1197,8 @@ function tick() {
 
   if (targetMidi !== null) {
     pitchTicksTotal++;
-    const ph = currentSong.timelinePhrases[activeNote.phraseIdx];
-    ph.ticksTotal++;
+    const ph = (activeNote.phraseIdx != null) ? currentSong.timelinePhrases[activeNote.phraseIdx] : null;
+    if (ph) ph.ticksTotal++;
 
     if (smoothedMidi !== null) {
       const err = signedPitchError(smoothedMidi, targetMidi);
@@ -1137,7 +1209,7 @@ function tick() {
       if (absErr <= tol) {
         onPitch = true;
         pitchTicksHit++;
-        ph.ticksHit++;
+        if (ph) ph.ticksHit++;
         totalScore += 18 * multiplier;
         cue = '● EN TONO · MANTÉN';
       } else if (err < 0) {
@@ -1146,7 +1218,6 @@ function tick() {
         cue = '▼ BAJA UN POCO';
       }
 
-      // Timbre / Hold Stability score: low variance in recent vocal pitch
       if (stabilityWindow.length >= 6) {
         timbreTicksTotal++;
         const mean = stabilityWindow.reduce((a, b) => a + b, 0) / stabilityWindow.length;
@@ -1175,7 +1246,6 @@ function tick() {
   cueEl.style.color = onPitch ? '#10b981' : cue.includes('SUBE') || cue.includes('BAJA') ? '#f59e0b' : 'var(--foreground)';
 
   if (smoothedMidi !== null) {
-    // Fold into visible song range for clean visual trail
     let displayMidi = smoothedMidi;
     const midCenter = (currentSong.minMidi + currentSong.maxMidi) / 2 + transpose;
     while (displayMidi < midCenter - 7) displayMidi += 12;
@@ -1190,7 +1260,9 @@ function tick() {
       ph.scored = true;
       phrasesDone++;
       const ratio = ph.ticksTotal > 0 ? ph.ticksHit / ph.ticksTotal : 0;
-      if (ratio >= 0.72) {
+      if (ph.ticksTotal === 0) {
+        // Phrase had no pitched notes detected
+      } else if (ratio >= 0.72) {
         streak++;
         multiplier = Math.min(4, 1 + streak);
         totalScore += 1000 * multiplier;
@@ -1212,7 +1284,11 @@ function tick() {
   if (pitchTicksTotal % 4 === 0) updateScoreUI();
   renderHighway(beat, targetMidi, onPitch, cue);
 
-  if (beat >= currentSong.totalBeats) {
+  const finished = currentSong.mode === 'pack'
+    ? (packNoVocalsEl.ended || (packNoVocalsEl.duration > 0 && beat >= packNoVocalsEl.duration - 0.1))
+    : (beat >= currentSong.totalBeats);
+
+  if (finished) {
     finishSong();
     return;
   }
@@ -1238,7 +1314,7 @@ function renderHighway(beat, targetMidi = null, onPitch = false, cue = '') {
   const w = canvas.clientWidth || 720;
   const h = 310;
   const nowX = Math.max(95, w * 0.22);
-  const pxPerBeat = Math.min(115, w * 0.14);
+  const pxPerBeat = Math.min(125, w * 0.15);
 
   // Dark stage background
   const bg = ctx.createLinearGradient(0, 0, 0, h);
@@ -1269,7 +1345,7 @@ function renderHighway(beat, targetMidi = null, onPitch = false, cue = '') {
     ctx.stroke();
   }
 
-  // Beat vertical grid lines
+  // Beat / second vertical grid lines
   const startB = Math.floor(beat - 2);
   const endB = Math.ceil(beat + (w - nowX) / pxPerBeat + 1);
   for (let b = startB; b <= endB; b++) {
@@ -1303,9 +1379,8 @@ function renderHighway(beat, targetMidi = null, onPitch = false, cue = '') {
     if (x2 < -10 || x1 > w + 10) return;
     const y = midiToY(n.midi + transpose);
     const isActive = beat >= n.start && beat <= n.start + n.dur;
-    const tubeW = Math.max(10, x2 - x1 - 3);
+    const tubeW = Math.max(8, x2 - x1 - 2);
 
-    // Glow when active & on pitch
     ctx.save();
     if (isActive && onPitch) {
       ctx.shadowColor = '#10b981';
@@ -1317,19 +1392,29 @@ function renderHighway(beat, targetMidi = null, onPitch = false, cue = '') {
     roundRect(ctx, x1, y - 9, tubeW, 18, 9);
     ctx.fill();
 
-    // Inner highlight tube
     ctx.fillStyle = 'rgba(255,255,255,0.25)';
     roundRect(ctx, x1 + 3, y - 5, Math.max(4, tubeW - 6), 4, 2);
     ctx.fill();
     ctx.restore();
 
-    // Syllable synced underneath tube!
     if (n.syl) {
       ctx.fillStyle = isActive ? '#facc15' : '#cbd5e1';
       ctx.font = isActive ? 'bold 13px system-ui, sans-serif' : '12px system-ui, sans-serif';
       ctx.fillText(n.syl, x1, h - bottomPad + 24);
     }
   });
+
+  // For pack mode, also draw synced scrolling words along the bottom of the highway
+  if (currentSong.mode === 'pack' && currentSong.allWords) {
+    currentSong.allWords.forEach(wd => {
+      const x = nowX + (wd.start - beat) * pxPerBeat;
+      if (x < -40 || x > w + 40) return;
+      const isNow = beat >= wd.start && beat <= wd.end;
+      ctx.fillStyle = isNow ? '#facc15' : '#cbd5e1';
+      ctx.font = isNow ? 'bold 13px system-ui, sans-serif' : '12px system-ui, sans-serif';
+      ctx.fillText(wd.word, x, h - bottomPad + 24);
+    });
+  }
 
   // NOW Singing Vertical Bar
   ctx.save();
@@ -1341,7 +1426,7 @@ function renderHighway(beat, targetMidi = null, onPitch = false, cue = '') {
   ctx.stroke();
   ctx.restore();
 
-  // Live Voice Pitch Trail (so singer sees their voice line clearly!)
+  // Live Voice Pitch Trail
   if (pitchHistory.length > 1) {
     ctx.save();
     ctx.lineWidth = 3.5;
@@ -1349,7 +1434,7 @@ function renderHighway(beat, targetMidi = null, onPitch = false, cue = '') {
     for (let i = 1; i < pitchHistory.length; i++) {
       const p0 = pitchHistory[i - 1];
       const p1 = pitchHistory[i];
-      if (p1.beat - p0.beat > 0.4) continue;
+      if (p1.beat - p0.beat > 0.45) continue;
       const x0 = nowX + (p0.beat - beat) * pxPerBeat;
       const x1 = nowX + (p1.beat - beat) * pxPerBeat;
       if (x1 < 0) continue;
@@ -1404,50 +1489,210 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// ===================== CUSTOM LOCAL MP3 + LRC =====================
-function handleCustomAudio(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  document.getElementById('custom-audio-name').textContent = file.name;
-  const el = document.getElementById('custom-audio-el');
-  el.src = URL.createObjectURL(file);
-  document.getElementById('custom-player-box').classList.remove('hidden');
-  el.ontimeupdate = () => {
-    const t = el.currentTime;
-    if (!customLrcLines.length) return;
-    let idx = 0;
-    for (let i = 0; i < customLrcLines.length; i++) {
-      if (customLrcLines[i].time <= t) idx = i;
-      else break;
+// ===================== LOCAL KARAOKE PACK LOADER (_karaoke) =====================
+function parseLrcToPhrases(lrcText) {
+  const lines = String(lrcText || '').split(/\r?\n/);
+  const phrases = [];
+  const lineRx = /^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\](.*)$/;
+  const wordRx = /<(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?>\s*([^<]+)/g;
+
+  const toSec = (m, s, ms) => Number(m) * 60 + Number(s) + Number((ms || '0').padEnd(3, '0')) / 1000;
+
+  lines.forEach(raw => {
+    const m = raw.trim().match(lineRx);
+    if (!m) return;
+    const start = toSec(m[1], m[2], m[3]);
+    const rest = m[4].trim();
+    if (!rest) return;
+
+    const words = [];
+    let wm;
+    while ((wm = wordRx.exec(rest)) !== null) {
+      const ws = toSec(wm[1], wm[2], wm[3]);
+      const token = wm[4].trim();
+      if (token) words.push({ word: token, start: ws, end: ws + 0.35 });
     }
-    document.getElementById('custom-lyric-now').textContent = customLrcLines[idx]?.text || '--';
-    document.getElementById('custom-lyric-next').textContent = customLrcLines[idx + 1]?.text ? 'Sigue: ' + customLrcLines[idx + 1].text : '';
-  };
+    for (let i = 0; i < words.length - 1; i++) {
+      words[i].end = Math.max(words[i].start + 0.1, words[i + 1].start - 0.02);
+    }
+
+    const cleanText = words.length ? words.map(w => w.word).join(' ') : rest.replace(/<\d+:\d+(?:\.\d+)?>/g, '').trim();
+    phrases.push({
+      idx: phrases.length,
+      text: cleanText,
+      start,
+      end: words.length ? words[words.length - 1].end : start + 3.5,
+      words: words.length ? words : null,
+      ticksTotal: 0,
+      ticksHit: 0,
+      scored: false
+    });
+  });
+
+  for (let i = 0; i < phrases.length - 1; i++) {
+    if (!phrases[i].words) {
+      phrases[i].end = Math.max(phrases[i].start + 0.5, phrases[i + 1].start - 0.05);
+    }
+  }
+  return phrases;
 }
 
-function handleCustomLrc(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  document.getElementById('custom-lrc-name').textContent = file.name;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const lines = String(reader.result || '').split(/\r?\n/);
-    customLrcLines = [];
-    const rx = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\](.*)/;
-    lines.forEach(line => {
-      const m = line.match(rx);
-      if (m) {
-        const min = Number(m[1]), sec = Number(m[2]), ms = Number((m[3] || '0').padEnd(3, '0'));
-        customLrcLines.push({ time: min * 60 + sec + ms / 1000, text: m[4].trim() });
-      }
+function groupWordsIntoPhrases(words) {
+  const phrases = [];
+  let bucket = [];
+  const flush = () => {
+    if (!bucket.length) return;
+    phrases.push({
+      idx: phrases.length,
+      text: bucket.map(w => w.word).join(' '),
+      start: bucket[0].start,
+      end: bucket[bucket.length - 1].end,
+      words: bucket.slice(),
+      ticksTotal: 0,
+      ticksHit: 0,
+      scored: false
     });
-    customLrcLines.sort((a, b) => a.time - b.time);
-    document.getElementById('custom-player-box').classList.remove('hidden');
-    if (customLrcLines.length) {
-      document.getElementById('custom-lyric-now').textContent = `${customLrcLines.length} líneas .LRC cargadas — dale Play al audio`;
-    }
+    bucket = [];
   };
-  reader.readAsText(file);
+
+  words.forEach((wd, i) => {
+    const prev = bucket[bucket.length - 1];
+    if (prev && ((wd.start - prev.end) > 0.75 || bucket.length >= 9)) {
+      flush();
+    }
+    bucket.push(wd);
+    if (/[.!?;,]$/.test(wd.word) && bucket.length >= 4) flush();
+  });
+  flush();
+  return phrases;
+}
+
+async function handlePackFiles(e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+
+  const findByName = (rx) => files.find(f => rx.test(f.name.toLowerCase()));
+  const noVocals = findByName(/^no_vocals\.(wav|mp3|ogg|m4a)$/) || findByName(/(instrumental|karaoke|no_vocals).*\.(wav|mp3|ogg|m4a)$/);
+  const vocals = findByName(/^vocals\.(wav|mp3|ogg|m4a)$/);
+  const anyAudio = noVocals || files.find(f => /\.(wav|mp3|ogg|m4a|webm)$/i.test(f.name) && f !== vocals);
+  const notesFile = findByName(/^notes\.json$/) || findByName(/notes.*\.json$/);
+  const wordsFile = findByName(/^words\.json$/) || findByName(/words.*\.json$/);
+  const lrcFile = findByName(/\.lrc$/);
+
+  // Infer clean song name from folder or file name
+  let title = 'Mi Canción Karaoke';
+  if (files[0].webkitRelativePath) {
+    const folder = files[0].webkitRelativePath.split('/')[0];
+    if (folder) title = folder.replace(/_karaoke$/i, '').replace(/[_-]+/g, ' ').trim();
+  } else if (anyAudio) {
+    title = anyAudio.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+  }
+
+  let notesJson = null;
+  let wordsJson = null;
+  let lrcText = null;
+  if (notesFile) { try { notesJson = JSON.parse(await notesFile.text()); } catch (_) {} }
+  if (wordsFile) { try { wordsJson = JSON.parse(await wordsFile.text()); } catch (_) {} }
+  if (lrcFile) { lrcText = await lrcFile.text(); }
+
+  pendingPackData = { title, noVocals: anyAudio, vocals, notesJson, wordsJson, lrcText };
+
+  const badge = (ok, label, sub) => `
+    <div class="p-2.5 rounded-xl border ${ok ? 'border-emerald-500/40' : 'border-[var(--border)]'} bg-[var(--card)]">
+      <div class="font-bold" style="color:${ok ? '#34d399' : '#94a3b8'};">${ok ? '✓' : '○'} ${label}</div>
+      <div class="text-[var(--muted-foreground)] truncate mt-0.5">${escapeHtml(sub)}</div>
+    </div>`;
+
+  document.getElementById('pack-title-preview').textContent = title;
+  document.getElementById('pack-checklist').innerHTML = [
+    badge(!!anyAudio, 'Pista Karaoke', anyAudio ? anyAudio.name : 'Falta audio'),
+    badge(!!vocals, 'Voz Guía', vocals ? vocals.name : 'Opcional (slider 0–100%)'),
+    badge(!!notesJson, 'Tubos MIDI', notesJson ? `${(notesJson.notes || []).length} notas` : 'Sin notes.json'),
+    badge(!!(wordsJson || lrcText), 'Letras Sync', lrcText ? 'lyrics.lrc' : wordsJson ? `${(wordsJson.words || []).length} palabras` : 'Sin letras')
+  ].join('');
+
+  const launchBtn = document.getElementById('btn-launch-pack');
+  launchBtn.disabled = !anyAudio;
+  launchBtn.style.opacity = anyAudio ? '1' : '0.45';
+  document.getElementById('pack-hint').textContent = anyAudio
+    ? 'Listo: al darle clic se agrega a tu lista de canciones y abre el Escenario Rock Band.'
+    : 'Necesitas al menos un archivo de audio (no_vocals.wav o .mp3) para reproducir.';
+  document.getElementById('pack-status-box').classList.remove('hidden');
+}
+
+function launchLoadedPack() {
+  if (!pendingPackData || !pendingPackData.noVocals) return;
+  const p = pendingPackData;
+
+  const noVocalsUrl = URL.createObjectURL(p.noVocals);
+  const vocalsUrl = p.vocals ? URL.createObjectURL(p.vocals) : '';
+  packNoVocalsEl.src = noVocalsUrl;
+  packVocalsEl.src = vocalsUrl;
+
+  // Build phrases from LRC (preferred for clean line breaks) or words.json
+  let phrases = [];
+  let allWords = [];
+  if (p.lrcText) {
+    phrases = parseLrcToPhrases(p.lrcText);
+  }
+  if (p.wordsJson && Array.isArray(p.wordsJson.words)) {
+    allWords = p.wordsJson.words;
+    if (!phrases.length) phrases = groupWordsIntoPhrases(allWords);
+  } else if (phrases.length) {
+    phrases.forEach(ph => { if (ph.words) allWords.push(...ph.words); });
+  }
+
+  // Convert notes.json into highway notes (in seconds, bpm = 60 -> 1 beat = 1 sec)
+  const rawNotes = (p.notesJson && Array.isArray(p.notesJson.notes)) ? p.notesJson.notes : [];
+  const notes = rawNotes.map(n => {
+    const start = Number(n.start);
+    const dur = Math.max(0.08, Number(n.end) - start);
+    const ph = phrases.find(ph => start >= ph.start - 0.3 && start <= ph.end + 0.3);
+    return {
+      start,
+      dur,
+      midi: Number(n.midi),
+      syl: '',
+      phraseIdx: ph ? ph.idx : null
+    };
+  });
+
+  const minMidi = p.notesJson?.min_midi ? Math.max(40, p.notesJson.min_midi - 3) : 48;
+  const maxMidi = p.notesJson?.max_midi ? Math.min(84, p.notesJson.max_midi + 3) : 74;
+  const lastTime = Math.max(
+    notes.length ? notes[notes.length - 1].start + notes[notes.length - 1].dur : 0,
+    phrases.length ? phrases[phrases.length - 1].end : 0,
+    30
+  );
+
+  const packId = 'pack_' + Date.now();
+  const lang = ((p.wordsJson?.language || 'ES').toUpperCase()).slice(0, 2);
+  const packSong = {
+    id: packId,
+    mode: 'pack',
+    lang: lang === 'EN' ? 'EN' : 'ES',
+    title: p.title,
+    artist: 'Pack Local (_karaoke)',
+    genre: p.vocals ? 'Dual-Stem Karaoke' : 'Audio Local',
+    bpm: 60, // 1 beat === 1 second for exact audio-clock sync
+    difficulty: 'Custom',
+    hasVocalsStem: !!p.vocals,
+    noVocalsUrl,
+    vocalsUrl,
+    notes,
+    allWords,
+    timelinePhrases: phrases,
+    totalBeats: lastTime + 2,
+    minMidi,
+    maxMidi
+  };
+
+  // Add to top of SONGS list so it appears in dropdown & catalog
+  SONGS.unshift(packSong);
+  populateDropdown();
+  loadSongById(packId);
+  setTab('play');
+  startSong();
 }
 
 // Init
